@@ -1,8 +1,34 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "ANDtr Welcome";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<div class="welcome-page">
+
+    <div class="welcome-panel">
+
+        <h1>ANDtr</h1>
+
+        <h2>Welcome!</h2>
+
+        <p class="platform-name">
+            Medical Device Safety and Recall Notice Platform
+        </p>
+
+        <p>Please choose your login type.</p>
+
+        <div class="role-card">
+            <h3>Employee</h3>
+
+            <p>
+                Access safety notices and manage risk reviews.
+            </p>
+
+            <a asp-controller="Home"
+               asp-action="Login"
+               asp-route-role="Employee"
+               class="role-button">
+                Employee Login
+            </a>
+        </div>
+
+        
