@@ -1,0 +1,63 @@
+﻿@{
+    ViewData["Title"] = ViewBag.Role + " Login";
+}
+
+<div class="form-page">
+
+    <div class="form-card">
+
+        <h1>ANDtr</h1>
+
+        <h2>@ViewBag.Role Login</h2>
+
+        <p class="form-description">
+            Please enter your details to access the platform.
+        </p>
+
+        <form asp-controller="Home"
+              asp-action="LoginSubmit"
+              method="post">
+
+            <input type="hidden"
+                   name="role"
+                   value="@ViewBag.Role" />
+
+            <label for="email">Email or Username</label>
+
+            <input type="text"
+                   id="email"
+                   name="email"
+                   placeholder="Enter your email or username"
+                   required />
+
+            <label for="password">Password</label>
+
+            <input type="password"
+                   id="password"
+                   name="password"
+                   placeholder="Enter your password"
+                   required />
+
+            <div class="forgot-link">
+                <a href="#">Forgot password?</a>
+            </div>
+
+            <button type="submit" class="submit-button">
+                Log In
+            </button>
+
+        </form>
+
+        <a asp-controller="Home"
+           asp-action="Index"
+           class="back-link">
+            ← Back to Welcome Page
+        </a>
+
+        <p class="authorised-note">
+            For authorised ANDtr users only.
+        </p>
+
+    </div>
+
+</div>
