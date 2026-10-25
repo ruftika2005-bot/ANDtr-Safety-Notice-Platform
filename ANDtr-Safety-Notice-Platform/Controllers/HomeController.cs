@@ -10,6 +10,17 @@ namespace ANDtr_Safety_Notice_Platform.Controllers
         {
             return View();
         }
+        public IActionResult Login(string role)
+        {
+            if (role != "Employee" && role != "Customer")
+            {
+                return RedirectToAction("Index");
+            }
+
+            ViewBag.Role = role;
+
+            return View();
+        }
 
         public IActionResult Privacy()
         {
