@@ -1,31 +1,72 @@
-html {
-  font-size: 14px;
+/* ===== ANDtr Welcome Page ===== */
+
+.welcome-page {
+    max-width: 1000px;
+    margin: 45px auto;
+    font-family: Arial, sans-serif;
 }
 
-@media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
+.welcome-panel {
+    width: 100%;
+    max-width: 660px;
+    margin: auto;
+    padding: 40px;
+    box-sizing: border-box;
+    background: linear-gradient(120deg, #344f5c, #092e5b);
+    color: white;
+    border-radius: 14px;
+    box-shadow: 0 5px 18px rgba(0, 0, 0, 0.15);
 }
 
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+    .welcome-panel h1 {
+        font-size: 38px;
+        margin: 0 0 45px;
+    }
+
+    .welcome-panel h2 {
+        font-size: 34px;
+        margin-bottom: 12px;
+    }
+
+.platform-name {
+    font-size: 17px;
 }
 
-html {
-  position: relative;
-  min-height: 100%;
+.welcome-panel > p {
+    line-height: 1.6;
 }
 
-body {
-  margin-bottom: 60px;
+.role-card {
+    background: #fff;
+    color: #344054;
+    margin-top: 22px;
+    padding: 20px;
+    border-radius: 10px;
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
+    .role-card h3 {
+        font-size: 27px;
+        margin: 0 0 12px;
+        font-weight: normal;
+    }
+
+    .role-card p {
+        line-height: 1.5;
+    }
+
+.role-button {
+    display: block;
+    text-align: center;
+    background: #163957;
+    color: white;
+    padding: 13px;
+    margin-top: 20px;
+    text-decoration: none;
+    border-radius: 5px;
+    font-weight: bold;
 }
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
-}
+    .role-button:hover {
+        background: #245b83;
+        color: white;
+    }
