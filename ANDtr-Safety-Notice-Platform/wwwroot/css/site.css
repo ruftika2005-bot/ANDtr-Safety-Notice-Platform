@@ -70,3 +70,114 @@
         background: #245b83;
         color: white;
     }
+
+/* ===== Login Form Page ===== */
+
+.form-page {
+    font-family: Arial, sans-serif;
+    max-width: 1000px;
+    margin: 50px auto;
+    padding: 15px;
+}
+
+.form-card {
+    max-width: 480px;
+    margin: auto;
+    padding: 35px;
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 12px;
+    box-shadow: 0 5px 18px rgba(0, 0, 0, 0.12);
+    box-sizing: border-box;
+}
+
+    .form-card h1 {
+        color: #163957;
+        font-size: 32px;
+    }
+
+    .form-card h2 {
+        color: #163957;
+        margin-top: 25px;
+    }
+
+.form-description {
+    color: #666;
+    line-height: 1.6;
+}
+
+.form-card label {
+    display: block;
+    font-weight: bold;
+    margin-top: 22px;
+    margin-bottom: 8px;
+}
+
+.form-card input[type="text"],
+.form-card input[type="password"] {
+    display: block;
+    width: 100%;
+    padding: 13px;
+    box-sizing: border-box;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 15px;
+}
+
+.forgot-link {
+    text-align: right;
+    margin-top: 12px;
+}
+
+    .forgot-link a,
+    .back-link {
+        color: #163957;
+        text-decoration: none;
+    }
+
+.submit-button {
+    width: 100%;
+    padding: 13px;
+    margin-top: 25px;
+    background: #163957;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+    .submit-button:hover {
+        background: #245b83;
+    }
+
+.back-link {
+    display: block;
+    margin-top: 22px;
+    text-align: center;
+}
+
+.authorised-note {
+    color: #777;
+    text-align: center;
+    font-size: 12px;
+    margin-top: 25px;
+}
+
+@media (max-width: 600px) {
+    .welcome-page {
+        margin: 20px auto;
+    }
+
+    .welcome-panel {
+        padding: 25px;
+    }
+    
+        .welcome-panel h1 {
+            margin-bottom: 30px;
+        }
+
+    .form-card {
+        padding: 25px;
+    }
+}
