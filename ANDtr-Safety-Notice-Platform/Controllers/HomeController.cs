@@ -1,9 +1,14 @@
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Identity;
 using ANDtr_Safety_Notice_Platform.Models;
 using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
 using ANDtr_Safety_Notice_Platform.Data;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.AspNetCore.Identity;
+
+
 
 namespace ANDtr_Safety_Notice_Platform.Controllers
 {
@@ -20,6 +25,7 @@ namespace ANDtr_Safety_Notice_Platform.Controllers
             return View();
         }
         public IActionResult Login(string role)
+
         {
             if (role != "Employee" && role != "Customer")
             {
@@ -30,6 +36,74 @@ namespace ANDtr_Safety_Notice_Platform.Controllers
 
             return View();
         }
+
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> LoginSubmit(
+            string role,
+            string email,
+            string password)
+        {
+            // Employee Login belongs to another team member.
+            // Do not authenticate employees through this method yet.
+            if (role != "Customer")
+            {
+                return BadRequest("Employee login is not implemented here.");
+            }
+
+            email = email?.Trim() ?? "";
+
+            var user = await _context.Users
+                .FirstOrDefaultAsync(u =>
+                    u.Email == email &&
+                    u.Role == "Customer" &&
+                    u.IsActive);
+
+            if (user == null)
+            {
+                ViewBag.Role = "Customer";
+                ViewBag.ErrorMessage = "Invalid email or password.";
+                return View("Login");
+            }
+
+            var passwordHasher = new PasswordHasher<User>();
+
+            var result = passwordHasher.VerifyHashedPassword(
+                user,
+                user.Password_Hash,
+                password ?? "");
+
+            if (result == PasswordVerificationResult.Failed)
+            {
+                ViewBag.Role = "Customer";
+                ViewBag.ErrorMessage = "Invalid email or password.";
+                return View("Login");
+            }
+
+            // Create the authenticated customer identity
+            var claims = new List<Claim>
+    {
+        new Claim(ClaimTypes.NameIdentifier, user.User_ID.ToString()),
+        new Claim(ClaimTypes.Name, user.FullName),
+        new Claim(ClaimTypes.Email, user.Email),
+        new Claim(ClaimTypes.Role, "Customer")
+    };
+
+            var identity = new ClaimsIdentity(
+                claims,
+                CookieAuthenticationDefaults.AuthenticationScheme);
+
+            var principal = new ClaimsPrincipal(identity);
+
+            await HttpContext.SignInAsync(
+                CookieAuthenticationDefaults.AuthenticationScheme,
+                principal);
+
+            // Temporary redirect until Customer Dashboard is connected
+            return RedirectToAction("Index");
+        }
+
         public IActionResult SignUp()
         {
             return View();
