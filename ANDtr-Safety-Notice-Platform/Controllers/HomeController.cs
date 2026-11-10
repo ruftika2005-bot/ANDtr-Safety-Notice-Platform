@@ -1,11 +1,20 @@
 using ANDtr_Safety_Notice_Platform.Models;
 using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
+using ANDtr_Safety_Notice_Platform.Data;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity;
 
 namespace ANDtr_Safety_Notice_Platform.Controllers
 {
     public class HomeController : Controller
     {
+        private readonly ApplicationDbContext _context;
+
+        public HomeController(ApplicationDbContext context)
+        {
+            _context = context;
+        }
         public IActionResult Index()
         {
             return View();
@@ -25,23 +34,89 @@ namespace ANDtr_Safety_Notice_Platform.Controllers
         {
             return View();
         }
+        
+
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult SignUpSubmit(
+        public async Task<IActionResult> SignUpSubmit(
     string name,
     string email,
     string password,
     string confirmPassword)
         {
+            name = name?.Trim() ?? "";
+            email = email?.Trim() ?? "";
+
+            // Check required fields
+            if (string.IsNullOrWhiteSpace(name) ||
+                string.IsNullOrWhiteSpace(email) ||
+                string.IsNullOrWhiteSpace(password))
+            {
+                ViewBag.Message = "Please fill in all fields.";
+                return View("SignUp");
+            }
+
+            // Validate email format
+            if (!System.Net.Mail.MailAddress.TryCreate(email, out var address) ||
+                !string.Equals(address.Address, email, StringComparison.OrdinalIgnoreCase))
+            {
+                ViewBag.Message = "Please enter a valid email address.";
+                return View("SignUp");
+            }
+
+            // Check matching passwords
             if (password != confirmPassword)
             {
                 ViewBag.Message = "Passwords do not match.";
                 return View("SignUp");
             }
 
-            // Database registration will be added next.
-            ViewBag.Message = "Sign Up form submitted successfully (testing only).";
-            return View("SignUp");
+            // Validate password strength
+            if (password.Length < 8 ||
+                !password.Any(char.IsUpper) ||
+                !password.Any(char.IsLower) ||
+                !password.Any(char.IsDigit) ||
+                !password.Any(c => !char.IsLetterOrDigit(c)))
+            {
+                ViewBag.Message =
+                    "Password must contain at least 8 characters, uppercase, lowercase, number and special character.";
+
+                return View("SignUp");
+            }
+
+            // Check whether email is already registered
+            bool emailExists = await _context.Users
+                .AnyAsync(u => u.Email == email);
+
+            if (emailExists)
+            {
+                ViewBag.Message = "This email is already registered.";
+                return View("SignUp");
+            }
+
+            // Create customer account
+            var user = new User
+            {
+                FullName = name,
+                Email = email,
+                Role = "Customer",
+                Created_At = DateTime.UtcNow,
+                IsActive = true
+            };
+
+            // Securely hash password
+            var passwordHasher = new PasswordHasher<User>();
+
+            user.Password_Hash = passwordHasher.HashPassword(user, password);
+
+            // Save customer to database
+            _context.Users.Add(user);
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] =
+                "Account created successfully. Please log in.";
+
+            return RedirectToAction("Login", new { role = "Customer" });
         }
 
 

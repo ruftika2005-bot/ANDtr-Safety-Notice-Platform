@@ -20,8 +20,12 @@
                    placeholder="Enter your full name" required />
 
             <label for="email">Email</label>
-            <input type="email" id="email" name="email"
-                   placeholder="Enter your email" required />
+            <input type="email"
+                   id="email"
+                   name="email"
+                   class="signup-email"
+                   placeholder="Enter your email"
+                   required />
 
             <label for="password">Password</label>
             <input type="password" id="password" name="password"
@@ -42,10 +46,18 @@
             <input type="password" id="confirmPassword"
                    name="confirmPassword"
                    placeholder="Confirm your password" required />
-            <p id="passwordMismatch" class="password-mismatch"></p>
+           
+              <p id="passwordError"
+               class="password-mismatch"
+               role="alert"
+               aria-live="polite"
+               style="display:none;">
+            </p>
 
-            <button type="submit" id="signupButton"
-                    class="submit-button" disabled>
+            <button type="submit"
+                    id="signupButton"
+                    class="submit-button"
+                    disabled>
                 Sign Up
             </button>
         </form>
@@ -58,52 +70,52 @@
 </div>
 
 
-
-
 <script>
-    const password = document.getElementById("password");
-    const confirmPassword = document.getElementById("confirmPassword");
-    const signupButton = document.getElementById("signupButton");
+    document.addEventListener("DOMContentLoaded", function () {
 
-    function updatePasswordRequirements() {
-        const value = password.value;
+        const password = document.getElementById("password");
+        const confirmPassword = document.getElementById("confirmPassword");
+        const signupButton = document.getElementById("signupButton");
+        const passwordError = document.getElementById("passwordError");
 
-        const valid =
-            value.length >= 8 &&
-            /[A-Z]/.test(value) &&
-            /[a-z]/.test(value) &&
-            /[0-9]/.test(value) &&
-            /[^A-Za-z0-9]/.test(value);
+        function validatePasswords() {
 
-        const passwordsMatch =
-            value === confirmPassword.value &&
-            confirmPassword.value !== "";
+            const value = password.value;
+            const confirmation = confirmPassword.value;
 
-        signupButton.disabled = !(valid && passwordsMatch);
+            const validPassword =
+                value.length >= 8 &&
+                /[A-Z]/.test(value) &&
+                /[a-z]/.test(value) &&
+                /[0-9]/.test(value) &&
+                /[^A-Za-z0-9]/.test(value);
 
-        validatePassword();
-    }
+            const passwordsMatch =
+                confirmation !== "" &&
+                value === confirmation;
 
-    
-    function validatePassword() {
-        const mismatchMessage = document.getElementById("passwordMismatch");
+            // Disable button unless both conditions are met
+            signupButton.disabled = !(validPassword && passwordsMatch);
 
-        if (confirmPassword.value !== "" &&
-            confirmPassword.value !== password.value) {
+            // Clear previous error
+            passwordError.textContent = "";
+            passwordError.style.display = "none";
 
-            mismatchMessage.textContent = "Passwords do not match.";
-            confirmPassword.setCustomValidity("Passwords do not match.");
-
-        } else {
-            mismatchMessage.textContent = "";
-            confirmPassword.setCustomValidity("");
+            if (value !== "" && !validPassword) {
+                passwordError.textContent =
+                    "Password must contain at least 8 characters, uppercase, lowercase, number and special character.";
+                passwordError.style.display = "block";
+            }
+            else if (confirmation !== "" && !passwordsMatch) {
+                passwordError.textContent = "Passwords do not match.";
+                passwordError.style.display = "block";
+            }
         }
-    }
 
+        password.addEventListener("input", validatePasswords);
+        confirmPassword.addEventListener("input", validatePasswords);
 
-    password.addEventListener("input", updatePasswordRequirements);
-    confirmPassword.addEventListener("input", updatePasswordRequirements);
-
-    updatePasswordRequirements();
+        validatePasswords();
+    });
 </script>
 
