@@ -47,6 +47,15 @@
             </button>
 
         </form>
+        @if (ViewBag.Role == "Customer")
+        {
+            <p class="signup-link">
+                Don't have an account?
+                <a asp-controller="Home" asp-action="SignUp">
+                    Sign Up
+                </a>
+            </p>
+        }
 
         <a asp-controller="Home"
            asp-action="Index"

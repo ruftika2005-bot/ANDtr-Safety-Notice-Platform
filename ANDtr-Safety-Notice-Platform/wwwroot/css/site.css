@@ -180,4 +180,22 @@
     .form-card {
         padding: 25px;
     }
+    /* Customer Sign Up link */
+
+    .signup-link {
+        margin-top: 20px;
+        text-align: center;
+        font-size: 14px;
+        color: #667085;
+    }
+
+        .signup-link a {
+            color: #163957;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+            .signup-link a:hover {
+                text-decoration: underline;
+            }
 }

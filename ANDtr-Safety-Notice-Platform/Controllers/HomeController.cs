@@ -21,6 +21,29 @@ namespace ANDtr_Safety_Notice_Platform.Controllers
 
             return View();
         }
+        public IActionResult SignUp()
+        {
+            return View();
+        }
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult SignUpSubmit(
+    string name,
+    string email,
+    string password,
+    string confirmPassword)
+        {
+            if (password != confirmPassword)
+            {
+                ViewBag.Message = "Passwords do not match.";
+                return View("SignUp");
+            }
+
+            // Database registration will be added next.
+            ViewBag.Message = "Sign Up form submitted successfully (testing only).";
+            return View("SignUp");
+        }
+
 
         public IActionResult Privacy()
         {

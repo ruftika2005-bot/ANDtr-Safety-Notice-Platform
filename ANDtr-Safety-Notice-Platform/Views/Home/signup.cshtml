@@ -1,0 +1,109 @@
+﻿@{
+    ViewData["Title"] = "Sign Up";
+}
+
+<div class="form-page">
+    <div class="form-card">
+        <h1>ANDtr</h1>
+        <h2>Create an Account</h2>
+        @if (ViewBag.Message != null)
+        {
+            <p class="password-mismatch">
+                @ViewBag.Message
+            </p>
+        }
+
+        <form asp-controller="Home" asp-action="SignUpSubmit" method="post">
+            @Html.AntiForgeryToken()
+            <label for="name">Full Name</label>
+            <input type="text" id="name" name="name"
+                   placeholder="Enter your full name" required />
+
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email"
+                   placeholder="Enter your email" required />
+
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password"
+                   placeholder="Create a password"
+                   minlength="8"
+                   pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z\d]).{8,}"
+                   title="Password must contain 8 characters, uppercase, lowercase, number and special character."
+                   required />
+
+            <p class="password-requirements">
+                Password must contain at least 8 characters,
+                one uppercase letter, one lowercase letter,
+                one number, and one special character.
+            </p>
+
+
+            <label for="confirmPassword">Confirm Password</label>
+            <input type="password" id="confirmPassword"
+                   name="confirmPassword"
+                   placeholder="Confirm your password" required />
+            <p id="passwordMismatch" class="password-mismatch"></p>
+
+            <button type="submit" id="signupButton"
+                    class="submit-button" disabled>
+                Sign Up
+            </button>
+        </form>
+
+        <a asp-controller="Home" asp-action="Index"
+           class="back-link">
+            Back to Welcome Page
+        </a>
+    </div>
+</div>
+
+
+
+
+<script>
+    const password = document.getElementById("password");
+    const confirmPassword = document.getElementById("confirmPassword");
+    const signupButton = document.getElementById("signupButton");
+
+    function updatePasswordRequirements() {
+        const value = password.value;
+
+        const valid =
+            value.length >= 8 &&
+            /[A-Z]/.test(value) &&
+            /[a-z]/.test(value) &&
+            /[0-9]/.test(value) &&
+            /[^A-Za-z0-9]/.test(value);
+
+        const passwordsMatch =
+            value === confirmPassword.value &&
+            confirmPassword.value !== "";
+
+        signupButton.disabled = !(valid && passwordsMatch);
+
+        validatePassword();
+    }
+
+    
+    function validatePassword() {
+        const mismatchMessage = document.getElementById("passwordMismatch");
+
+        if (confirmPassword.value !== "" &&
+            confirmPassword.value !== password.value) {
+
+            mismatchMessage.textContent = "Passwords do not match.";
+            confirmPassword.setCustomValidity("Passwords do not match.");
+
+        } else {
+            mismatchMessage.textContent = "";
+            confirmPassword.setCustomValidity("");
+        }
+    }
+
+
+    password.addEventListener("input", updatePasswordRequirements);
+    confirmPassword.addEventListener("input", updatePasswordRequirements);
+
+    updatePasswordRequirements();
+</script>
+
