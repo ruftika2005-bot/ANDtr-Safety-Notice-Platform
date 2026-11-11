@@ -112,8 +112,8 @@
     margin-top: 22px;
     margin-bottom: 8px;
 }
-
 .form-card input[type="text"],
+.form-card input[type="email"],
 .form-card input[type="password"] {
     display: block;
     width: 100%;
@@ -172,7 +172,7 @@
     .welcome-panel {
         padding: 25px;
     }
-    
+
         .welcome-panel h1 {
             margin-bottom: 30px;
         }
@@ -180,4 +180,51 @@
     .form-card {
         padding: 25px;
     }
+    /* Customer Sign Up link */
+
+    .signup-link {
+        margin-top: 20px;
+        text-align: center;
+        font-size: 14px;
+        color: #667085;
+    }
+
+        .signup-link a {
+            color: #163957;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+            .signup-link a:hover {
+                text-decoration: underline;
+            }
+}
+/* Sign Up button - normal state */
+.submit-button {
+    background-color: #163957;
+    color: white;
+    cursor: pointer;
+}
+
+    /* Sign Up button - disabled state */
+    .submit-button:disabled,
+    .submit-button:disabled:hover {
+        background-color: #b8bcc6;
+        color: white;
+        opacity: 1;
+        cursor: not-allowed;
+    }
+/* Center footer on all pages */
+footer,
+.footer {
+    text-align: center;
+    width: 100%;
+}
+/* Password requirements text */
+.password-requirements {
+    font-size: 12px;
+    color: #667085;
+    line-height: 1.5;
+    margin-top: 6px;
+    margin-bottom: 12px;
 }
