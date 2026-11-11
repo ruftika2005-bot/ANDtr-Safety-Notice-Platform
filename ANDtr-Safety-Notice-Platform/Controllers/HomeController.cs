@@ -45,14 +45,61 @@ namespace ANDtr_Safety_Notice_Platform.Controllers
             string email,
             string password)
         {
-            // Employee Login belongs to another team member.
-            // Do not authenticate employees through this method yet.
-            if (role != "Customer")
-            {
-                return BadRequest("Employee login is not implemented here.");
-            }
+            
 
             email = email?.Trim() ?? "";
+
+
+
+            // ======================================
+            // US04 - TEMPORARY EMPLOYEE LOGIN
+            // ======================================
+
+            if (role == "Employee")
+                {
+                    if (!HttpContext.RequestServices
+                        .GetRequiredService<IWebHostEnvironment>()
+                        .IsDevelopment())
+                    {
+                        return NotFound();
+                    }
+
+                    const string employeeEmail = "employee@andtr.test";
+                    const string employeePassword = "Employee@123";
+
+                    if (email == employeeEmail &&
+                        password == employeePassword)
+                    {
+                        var employeeClaims = new List<Claim>
+            {
+                new Claim(ClaimTypes.NameIdentifier, "demo-employee"),
+                new Claim(ClaimTypes.Name, "Demo Employee"),
+                new Claim(ClaimTypes.Email, employeeEmail),
+                new Claim(ClaimTypes.Role, "Employee")
+            };
+
+                        var employeeIdentity = new ClaimsIdentity(
+                            employeeClaims,
+                            CookieAuthenticationDefaults.AuthenticationScheme);
+
+                        var employeePrincipal =
+                            new ClaimsPrincipal(employeeIdentity);
+
+                        await HttpContext.SignInAsync(
+                            CookieAuthenticationDefaults.AuthenticationScheme,
+                            employeePrincipal);
+
+                        return RedirectToAction("Index", "Notices");
+                    }
+
+                    ViewBag.Role = "Employee";
+                    ViewBag.ErrorMessage = "Invalid employee email or password.";
+
+                    return View("Login");
+                }
+
+                // Continue with your existing customer login code here.
+            
 
             var user = await _context.Users
                 .FirstOrDefaultAsync(u =>
