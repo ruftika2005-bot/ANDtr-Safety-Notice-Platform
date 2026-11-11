@@ -112,8 +112,8 @@
     margin-top: 22px;
     margin-bottom: 8px;
 }
-
 .form-card input[type="text"],
+.form-card input[type="email"],
 .form-card input[type="password"] {
     display: block;
     width: 100%;
@@ -172,7 +172,7 @@
     .welcome-panel {
         padding: 25px;
     }
-    
+
         .welcome-panel h1 {
             margin-bottom: 30px;
         }
