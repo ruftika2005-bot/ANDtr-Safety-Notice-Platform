@@ -45,61 +45,58 @@ namespace ANDtr_Safety_Notice_Platform.Controllers
             string email,
             string password)
         {
-            
+ 
+email = email?.Trim() ?? "";
 
-            email = email?.Trim() ?? "";
+// US04 - Temporary Employee Login
+if (role == "Employee")
+{
+    if (!HttpContext.RequestServices
+        .GetRequiredService<IWebHostEnvironment>()
+        .IsDevelopment())
+    {
+        return NotFound();
+    }
 
+    const string employeeEmail = "employee@andtr.test";
+    const string employeePassword = "Employee@123";
 
+    if (email == employeeEmail &&
+        password == employeePassword)
+    {
+        var employeeClaims = new List<Claim>
+        {
+            new Claim(ClaimTypes.NameIdentifier, "demo-employee"),
+            new Claim(ClaimTypes.Name, "Demo Employee"),
+            new Claim(ClaimTypes.Email, employeeEmail),
+            new Claim(ClaimTypes.Role, "Employee")
+        };
 
-            // ======================================
-            // US04 - TEMPORARY EMPLOYEE LOGIN
-            // ======================================
+        var employeeIdentity = new ClaimsIdentity(
+            employeeClaims,
+            CookieAuthenticationDefaults.AuthenticationScheme);
 
-            if (role == "Employee")
-                {
-                    if (!HttpContext.RequestServices
-                        .GetRequiredService<IWebHostEnvironment>()
-                        .IsDevelopment())
-                    {
-                        return NotFound();
-                    }
+        var employeePrincipal =
+            new ClaimsPrincipal(employeeIdentity);
 
-                    const string employeeEmail = "employee@andtr.test";
-                    const string employeePassword = "Employee@123";
+        await HttpContext.SignInAsync(
+            CookieAuthenticationDefaults.AuthenticationScheme,
+            employeePrincipal);
 
-                    if (email == employeeEmail &&
-                        password == employeePassword)
-                    {
-                        var employeeClaims = new List<Claim>
-            {
-                new Claim(ClaimTypes.NameIdentifier, "demo-employee"),
-                new Claim(ClaimTypes.Name, "Demo Employee"),
-                new Claim(ClaimTypes.Email, employeeEmail),
-                new Claim(ClaimTypes.Role, "Employee")
-            };
+        return RedirectToAction("Index", "Notices");
+    }
 
-                        var employeeIdentity = new ClaimsIdentity(
-                            employeeClaims,
-                            CookieAuthenticationDefaults.AuthenticationScheme);
+    ViewBag.Role = "Employee";
+    ViewBag.ErrorMessage = "Invalid employee email or password.";
 
-                        var employeePrincipal =
-                            new ClaimsPrincipal(employeeIdentity);
+    return View("Login");
+}
 
-                        await HttpContext.SignInAsync(
-                            CookieAuthenticationDefaults.AuthenticationScheme,
-                            employeePrincipal);
-
-                        return RedirectToAction("Index", "Notices");
-                    }
-
-                    ViewBag.Role = "Employee";
-                    ViewBag.ErrorMessage = "Invalid employee email or password.";
-
-                    return View("Login");
-                }
-
-                // Continue with your existing customer login code here.
-            
+// Continue with customer login
+if (role != "Customer")
+{
+    return BadRequest("Invalid login role.");
+}
 
             var user = await _context.Users
                 .FirstOrDefaultAsync(u =>
@@ -147,8 +144,8 @@ namespace ANDtr_Safety_Notice_Platform.Controllers
                 CookieAuthenticationDefaults.AuthenticationScheme,
                 principal);
 
-            // Temporary redirect until Customer Dashboard is connected
-            return RedirectToAction("Index");
+            // Redirect authenticated customer to Customer Dashboard
+            return RedirectToAction("Dashboard", "Customer");
         }
 
         public IActionResult SignUp()
