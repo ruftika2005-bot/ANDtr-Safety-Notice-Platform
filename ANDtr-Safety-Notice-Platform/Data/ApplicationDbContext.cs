@@ -20,6 +20,19 @@ namespace ANDtr_Safety_Notice_Platform.Data
 
         public Microsoft.EntityFrameworkCore.DbSet<EquipmentType> EquipmentTypes => Set<EquipmentType>();
 
+        public Microsoft.EntityFrameworkCore.DbSet<Review> Reviews => Set<Review>();
+
+        public Microsoft.EntityFrameworkCore.DbSet<ReviewGroup> ReviewGroups => Set<ReviewGroup>();
+
+        public Microsoft.EntityFrameworkCore.DbSet<ReviewNotice> ReviewNotices => Set<ReviewNotice>();
+
+        public Microsoft.EntityFrameworkCore.DbSet<SharedFinding> SharedFindings => Set<SharedFinding>();
+
+        public Microsoft.EntityFrameworkCore.DbSet<SharedNotice> SharedNotices => Set<SharedNotice>();
+
+        public Microsoft.EntityFrameworkCore.DbSet<Comment> Comments => Set<Comment>();
+
+        public Microsoft.EntityFrameworkCore.DbSet<SearchSynonym> SearchSynonyms => Set<SearchSynonym>();
         protected override void OnModelCreating(
             Microsoft.EntityFrameworkCore.ModelBuilder modelBuilder)
         {
@@ -76,6 +89,105 @@ namespace ANDtr_Safety_Notice_Platform.Data
                         Manufacturer_Name = "CardioSafe"
                     }
                 );
+
+            // Review -> Employee
+            modelBuilder.Entity<Review>()
+                .HasOne(r => r.Employee)
+                .WithMany()
+                .HasForeignKey(r => r.Employee_ID)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // ReviewGroup -> Review
+            modelBuilder.Entity<ReviewGroup>()
+                .HasOne(g => g.Review)
+                .WithMany()
+                .HasForeignKey(g => g.Review_ID)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // ReviewNotice -> Review
+            modelBuilder.Entity<ReviewNotice>()
+                .HasOne(rn => rn.Review)
+                .WithMany()
+                .HasForeignKey(rn => rn.Review_ID)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // ReviewNotice -> Notice
+            modelBuilder.Entity<ReviewNotice>()
+                .HasOne(rn => rn.Notice)
+                .WithMany()
+                .HasForeignKey(rn => rn.Notice_ID)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // ReviewNotice -> ReviewGroup
+            modelBuilder.Entity<ReviewNotice>()
+                .HasOne(rn => rn.ReviewGroup)
+                .WithMany()
+                .HasForeignKey(rn => rn.Group_ID)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // SharedFinding -> Review
+            modelBuilder.Entity<SharedFinding>()
+                .HasOne(sf => sf.Review)
+                .WithMany()
+                .HasForeignKey(sf => sf.Review_ID)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // SharedFinding -> Customer
+            modelBuilder.Entity<SharedFinding>()
+                .HasOne(sf => sf.Customer)
+                .WithMany()
+                .HasForeignKey(sf => sf.Customer_ID)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // SharedFinding -> Employee
+            modelBuilder.Entity<SharedFinding>()
+                .HasOne(sf => sf.SharedByUser)
+                .WithMany()
+                .HasForeignKey(sf => sf.Shared_By_User_ID)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // SharedNotice composite primary key
+            modelBuilder.Entity<SharedNotice>()
+                .HasKey(sn => new
+                {
+                    sn.Shared_Finding_ID,
+                    sn.Review_Notice_ID
+                });
+
+            // SharedNotice -> SharedFinding
+            modelBuilder.Entity<SharedNotice>()
+                .HasOne(sn => sn.SharedFinding)
+                .WithMany()
+                .HasForeignKey(sn => sn.Shared_Finding_ID)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // SharedNotice -> ReviewNotice
+            modelBuilder.Entity<SharedNotice>()
+                .HasOne(sn => sn.ReviewNotice)
+                .WithMany()
+                .HasForeignKey(sn => sn.Review_Notice_ID)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Comment -> SharedFinding
+            modelBuilder.Entity<Comment>()
+                .HasOne(c => c.SharedFinding)
+                .WithMany()
+                .HasForeignKey(c => c.Shared_Finding_ID)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Comment -> User
+            modelBuilder.Entity<Comment>()
+                .HasOne(c => c.User)
+                .WithMany()
+                .HasForeignKey(c => c.User_ID)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Comment -> Employee who replied
+            modelBuilder.Entity<Comment>()
+                .HasOne(c => c.RepliedByUser)
+                .WithMany()
+                .HasForeignKey(c => c.Replied_By)
+                .OnDelete(DeleteBehavior.Restrict);
 
             // Sample equipment types
             modelBuilder.Entity<EquipmentType>().HasData(

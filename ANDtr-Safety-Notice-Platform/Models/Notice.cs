@@ -43,6 +43,12 @@ namespace ANDtr_Safety_Notice_Platform.Models
 
         public string Severity { get; set; } = "Medium";
 
+        public string Notice_Reference { get; set; } = string.Empty;
+
+        public string Model { get; set; } = string.Empty;
+
+        public string Serial_Numbers { get; set; } = string.Empty;
+        
         public string SourceUrl { get; set; } = string.Empty;
 
         public DateTime DatePublished { get; set; } = DateTime.Now;

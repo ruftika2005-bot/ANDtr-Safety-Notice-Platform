@@ -22,6 +22,47 @@ namespace ANDtr_Safety_Notice_Platform.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("ANDtr_Safety_Notice_Platform.Models.Comment", b =>
+                {
+                    b.Property<int>("Comment_ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Comment_ID"));
+
+                    b.Property<DateTime>("Created_At")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Employee_Reply")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("Read_At")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("Replied_By")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Shared_Finding_ID")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("User_ID")
+                        .HasColumnType("int");
+
+                    b.HasKey("Comment_ID");
+
+                    b.HasIndex("Replied_By");
+
+                    b.HasIndex("Shared_Finding_ID");
+
+                    b.HasIndex("User_ID");
+
+                    b.ToTable("Comments");
+                });
+
             modelBuilder.Entity("ANDtr_Safety_Notice_Platform.Models.EquipmentType", b =>
                 {
                     b.Property<int>("EquipmentType_ID")
@@ -137,7 +178,19 @@ namespace ANDtr_Safety_Notice_Platform.Migrations
                     b.Property<int?>("Manufacturer_ID")
                         .HasColumnType("int");
 
+                    b.Property<string>("Model")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Notice_Reference")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("RecommendedAction")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Serial_Numbers")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
@@ -176,7 +229,10 @@ namespace ANDtr_Safety_Notice_Platform.Migrations
                             HazardRisk = "",
                             Manufacturer = "MediCorp",
                             Manufacturer_ID = 1,
+                            Model = "",
+                            Notice_Reference = "",
                             RecommendedAction = "",
+                            Serial_Numbers = "",
                             Severity = "High",
                             SourceUrl = "",
                             Summary = "Dosage error risk",
@@ -192,7 +248,10 @@ namespace ANDtr_Safety_Notice_Platform.Migrations
                             HazardRisk = "",
                             Manufacturer = "BreathTech",
                             Manufacturer_ID = 2,
+                            Model = "",
+                            Notice_Reference = "",
                             RecommendedAction = "",
+                            Serial_Numbers = "",
                             Severity = "Medium",
                             SourceUrl = "",
                             Summary = "Firmware bug fix",
@@ -208,12 +267,200 @@ namespace ANDtr_Safety_Notice_Platform.Migrations
                             HazardRisk = "",
                             Manufacturer = "CardioSafe",
                             Manufacturer_ID = 3,
+                            Model = "",
+                            Notice_Reference = "",
                             RecommendedAction = "",
+                            Serial_Numbers = "",
                             Severity = "High",
                             SourceUrl = "",
                             Summary = "Battery may fail early",
                             Title = "Defibrillator Battery Alert"
                         });
+                });
+
+            modelBuilder.Entity("ANDtr_Safety_Notice_Platform.Models.Review", b =>
+                {
+                    b.Property<int>("Review_ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Review_ID"));
+
+                    b.Property<DateTime>("Created_At")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Employee_ID")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("Updated_At")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Review_ID");
+
+                    b.HasIndex("Employee_ID");
+
+                    b.ToTable("Reviews");
+                });
+
+            modelBuilder.Entity("ANDtr_Safety_Notice_Platform.Models.ReviewGroup", b =>
+                {
+                    b.Property<int>("Group_ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Group_ID"));
+
+                    b.Property<int>("Display_Order")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Group_Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Review_ID")
+                        .HasColumnType("int");
+
+                    b.HasKey("Group_ID");
+
+                    b.HasIndex("Review_ID");
+
+                    b.ToTable("ReviewGroups");
+                });
+
+            modelBuilder.Entity("ANDtr_Safety_Notice_Platform.Models.ReviewNotice", b =>
+                {
+                    b.Property<int>("Review_Notice_ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Review_Notice_ID"));
+
+                    b.Property<DateTime>("Added_At")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Analysis_Finding")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Display_Order")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Employee_Note")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("Group_ID")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Is_Shared")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("Notice_ID")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Priority")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Review_ID")
+                        .HasColumnType("int");
+
+                    b.HasKey("Review_Notice_ID");
+
+                    b.HasIndex("Group_ID");
+
+                    b.HasIndex("Notice_ID");
+
+                    b.HasIndex("Review_ID");
+
+                    b.ToTable("ReviewNotices");
+                });
+
+            modelBuilder.Entity("ANDtr_Safety_Notice_Platform.Models.SearchSynonym", b =>
+                {
+                    b.Property<int>("Synonym_ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Synonym_ID"));
+
+                    b.Property<string>("Similar_Term")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Term")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Synonym_ID");
+
+                    b.ToTable("SearchSynonyms");
+                });
+
+            modelBuilder.Entity("ANDtr_Safety_Notice_Platform.Models.SharedFinding", b =>
+                {
+                    b.Property<int>("Shared_Finding_ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Shared_Finding_ID"));
+
+                    b.Property<string>("Analysis_Finding")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Customer_ID")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Finding_Title")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Review_ID")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("Shared_At")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Shared_By_User_ID")
+                        .HasColumnType("int");
+
+                    b.HasKey("Shared_Finding_ID");
+
+                    b.HasIndex("Customer_ID");
+
+                    b.HasIndex("Review_ID");
+
+                    b.HasIndex("Shared_By_User_ID");
+
+                    b.ToTable("SharedFindings");
+                });
+
+            modelBuilder.Entity("ANDtr_Safety_Notice_Platform.Models.SharedNotice", b =>
+                {
+                    b.Property<int>("Shared_Finding_ID")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Review_Notice_ID")
+                        .HasColumnType("int");
+
+                    b.HasKey("Shared_Finding_ID", "Review_Notice_ID");
+
+                    b.HasIndex("Review_Notice_ID");
+
+                    b.ToTable("SharedNotices");
                 });
 
             modelBuilder.Entity("ANDtr_Safety_Notice_Platform.Models.User", b =>
@@ -260,6 +507,32 @@ namespace ANDtr_Safety_Notice_Platform.Migrations
                     b.ToTable("Users");
                 });
 
+            modelBuilder.Entity("ANDtr_Safety_Notice_Platform.Models.Comment", b =>
+                {
+                    b.HasOne("ANDtr_Safety_Notice_Platform.Models.User", "RepliedByUser")
+                        .WithMany()
+                        .HasForeignKey("Replied_By")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("ANDtr_Safety_Notice_Platform.Models.SharedFinding", "SharedFinding")
+                        .WithMany()
+                        .HasForeignKey("Shared_Finding_ID")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ANDtr_Safety_Notice_Platform.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("User_ID")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("RepliedByUser");
+
+                    b.Navigation("SharedFinding");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("ANDtr_Safety_Notice_Platform.Models.Notice", b =>
                 {
                     b.HasOne("ANDtr_Safety_Notice_Platform.Models.EquipmentType", "EquipmentTypeDetails")
@@ -275,6 +548,100 @@ namespace ANDtr_Safety_Notice_Platform.Migrations
                     b.Navigation("EquipmentTypeDetails");
 
                     b.Navigation("ManufacturerDetails");
+                });
+
+            modelBuilder.Entity("ANDtr_Safety_Notice_Platform.Models.Review", b =>
+                {
+                    b.HasOne("ANDtr_Safety_Notice_Platform.Models.User", "Employee")
+                        .WithMany()
+                        .HasForeignKey("Employee_ID")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Employee");
+                });
+
+            modelBuilder.Entity("ANDtr_Safety_Notice_Platform.Models.ReviewGroup", b =>
+                {
+                    b.HasOne("ANDtr_Safety_Notice_Platform.Models.Review", "Review")
+                        .WithMany()
+                        .HasForeignKey("Review_ID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Review");
+                });
+
+            modelBuilder.Entity("ANDtr_Safety_Notice_Platform.Models.ReviewNotice", b =>
+                {
+                    b.HasOne("ANDtr_Safety_Notice_Platform.Models.ReviewGroup", "ReviewGroup")
+                        .WithMany()
+                        .HasForeignKey("Group_ID")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("ANDtr_Safety_Notice_Platform.Models.Notice", "Notice")
+                        .WithMany()
+                        .HasForeignKey("Notice_ID")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ANDtr_Safety_Notice_Platform.Models.Review", "Review")
+                        .WithMany()
+                        .HasForeignKey("Review_ID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Notice");
+
+                    b.Navigation("Review");
+
+                    b.Navigation("ReviewGroup");
+                });
+
+            modelBuilder.Entity("ANDtr_Safety_Notice_Platform.Models.SharedFinding", b =>
+                {
+                    b.HasOne("ANDtr_Safety_Notice_Platform.Models.User", "Customer")
+                        .WithMany()
+                        .HasForeignKey("Customer_ID")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ANDtr_Safety_Notice_Platform.Models.Review", "Review")
+                        .WithMany()
+                        .HasForeignKey("Review_ID")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ANDtr_Safety_Notice_Platform.Models.User", "SharedByUser")
+                        .WithMany()
+                        .HasForeignKey("Shared_By_User_ID")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Customer");
+
+                    b.Navigation("Review");
+
+                    b.Navigation("SharedByUser");
+                });
+
+            modelBuilder.Entity("ANDtr_Safety_Notice_Platform.Models.SharedNotice", b =>
+                {
+                    b.HasOne("ANDtr_Safety_Notice_Platform.Models.ReviewNotice", "ReviewNotice")
+                        .WithMany()
+                        .HasForeignKey("Review_Notice_ID")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ANDtr_Safety_Notice_Platform.Models.SharedFinding", "SharedFinding")
+                        .WithMany()
+                        .HasForeignKey("Shared_Finding_ID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ReviewNotice");
+
+                    b.Navigation("SharedFinding");
                 });
 
             modelBuilder.Entity("ANDtr_Safety_Notice_Platform.Models.EquipmentType", b =>
