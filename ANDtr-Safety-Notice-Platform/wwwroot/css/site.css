@@ -1665,3 +1665,493 @@ footer,
             outline-offset: 3px;
         }
 }
+/* =========================================
+   CUSTOMER DASHBOARD - UI ENHANCEMENT
+   ========================================= */
+
+.customer-dashboard {
+    min-height: 100vh;
+    width: 100%;
+    max-width: none;
+    padding: 24px 32px;
+    background: #eef3f8;
+    color: #163957;
+    font-family: "Segoe UI", Arial, sans-serif;
+    box-sizing: border-box;
+}
+
+    /* Dashboard Header */
+
+    .customer-dashboard .customer-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: linear-gradient( 120deg, #101b30, #163957, #134e4a );
+        padding: 22px 30px;
+        border-radius: 16px;
+        border: none;
+        box-shadow: 0 8px 25px rgba(15, 23, 42, 0.12);
+    }
+
+    .customer-dashboard .brand {
+        color: #ffffff;
+        font-size: 32px;
+        font-weight: 750;
+        letter-spacing: -1px;
+    }
+
+    .customer-dashboard .customer-header-right {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+    }
+
+        .customer-dashboard .customer-header-right span {
+            color: #e2e8f0;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+    /* Logout Button */
+
+    .customer-dashboard .logout-button {
+        display: inline-block;
+        background: #0f766e;
+        color: #ffffff;
+        padding: 11px 22px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: background 0.2s ease;
+    }
+
+        .customer-dashboard .logout-button:hover {
+            background: #115e59;
+            color: #ffffff;
+        }
+
+    /* Main Dashboard Content */
+
+    .customer-dashboard .dashboard-content {
+        max-width: 1450px;
+        width: 100%;
+        margin: 0 auto;
+        padding: 28px 0;
+    }
+
+        .customer-dashboard .dashboard-content > h1 {
+            font-size: 32px;
+            font-weight: 700;
+            color: #163957;
+            margin: 0 0 24px;
+        }
+
+    /* Two Column Layout */
+
+    .customer-dashboard .findings-layout {
+        display: grid;
+        grid-template-columns: minmax(260px, 1fr) minmax(0, 2fr);
+        gap: 24px;
+        align-items: start;
+    }
+
+    /* Shared Notices and Details Panels */
+
+    .customer-dashboard .notices-panel,
+    .customer-dashboard .notice-details-panel {
+        background: #ffffff;
+        padding: 24px;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        box-shadow: 0 5px 20px rgba(15, 23, 42, 0.05);
+        min-width: 0;
+        box-sizing: border-box;
+    }
+
+        .customer-dashboard .notices-panel > h2,
+        .customer-dashboard .notice-details-panel > h2 {
+            color: #163957;
+            font-size: 21px;
+            font-weight: 700;
+            padding-bottom: 16px;
+            margin: 0 0 20px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .customer-dashboard .notices-panel > p {
+            background: #f8fafc;
+            color: #64748b;
+            text-align: center;
+            padding: 25px 15px;
+            border-radius: 10px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+    /* Individual Notice Cards */
+
+    .customer-dashboard .notice-card {
+        display: block;
+        background: #ffffff;
+        color: #334155;
+        border: 1px solid #e2e8f0;
+        border-left: 4px solid #cbd5e1;
+        border-radius: 10px;
+        padding: 18px;
+        margin-bottom: 14px;
+        text-decoration: none;
+        transition: all 0.2s ease;
+        overflow-wrap: anywhere;
+    }
+
+        .customer-dashboard .notice-card:hover {
+            background: #f0fdfa;
+            border-color: #99d5ce;
+            color: #163957;
+            box-shadow: 0 4px 12px rgba(15, 118, 110, 0.08);
+        }
+
+        .customer-dashboard .notice-card.selected {
+            background: #ecfdf5;
+            border-color: #0f766e;
+            border-left: 4px solid #0f766e;
+        }
+
+        .customer-dashboard .notice-card h3 {
+            font-size: 17px;
+            font-weight: 700;
+            color: #163957;
+            margin: 0 0 12px;
+        }
+
+        .customer-dashboard .notice-card p {
+            font-size: 13px;
+            line-height: 1.6;
+            margin: 6px 0;
+            color: #475569;
+        }
+
+    /* Severity Indicators */
+
+    .customer-dashboard .severity {
+        display: inline-block;
+        padding: 4px 11px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 700;
+        background: #e2e8f0;
+        color: #334155;
+    }
+
+        .customer-dashboard .severity.high,
+        .customer-dashboard .severity.critical {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .customer-dashboard .severity.medium {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .customer-dashboard .severity.low {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+    /* Notice Information */
+
+    .customer-dashboard .notice-information h3 {
+        font-size: 25px;
+        color: #163957;
+        font-weight: 700;
+        margin: 0 0 20px;
+        overflow-wrap: anywhere;
+    }
+
+    .customer-dashboard .notice-metadata {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+        margin-bottom: 24px;
+    }
+
+        .customer-dashboard .notice-metadata > span {
+            background: #f1f5f9;
+            padding: 14px;
+            border-radius: 8px;
+            color: #475569;
+            font-size: 14px;
+            overflow-wrap: anywhere;
+        }
+
+        .customer-dashboard .notice-metadata strong {
+            display: block;
+            color: #163957;
+            margin-bottom: 5px;
+        }
+
+    /* Notice Summary */
+
+    .customer-dashboard .notice-summary {
+        background: #f0fdfa;
+        border-left: 4px solid #0f766e;
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 24px;
+    }
+
+        .customer-dashboard .notice-summary h4 {
+            color: #0f766e;
+            font-size: 17px;
+            font-weight: 700;
+            margin: 0 0 10px;
+        }
+
+        .customer-dashboard .notice-summary p {
+            color: #334155;
+            line-height: 1.7;
+            margin: 0;
+            overflow-wrap: anywhere;
+        }
+
+    /* Comments Sections */
+
+    .customer-dashboard .comments-section {
+        border-top: 1px solid #e2e8f0;
+        padding-top: 24px;
+        margin-top: 24px;
+    }
+
+        .customer-dashboard .comments-section h2 {
+            font-size: 19px;
+            color: #163957;
+            font-weight: 700;
+            margin: 0 0 18px;
+        }
+
+    .customer-dashboard .comment-card,
+    .customer-dashboard .previous-comment {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 16px;
+        margin-bottom: 12px;
+    }
+
+    .customer-dashboard .employee-comment {
+        border-left: 4px solid #163957;
+    }
+
+    .customer-dashboard .previous-comment {
+        border-left: 4px solid #0f766e;
+    }
+
+    .customer-dashboard .comment-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 10px;
+    }
+
+        .customer-dashboard .comment-header strong {
+            color: #163957;
+            font-size: 14px;
+        }
+
+    .customer-dashboard .comment-card time,
+    .customer-dashboard .previous-comment time {
+        color: #64748b;
+        font-size: 12px;
+    }
+
+    .customer-dashboard .comment-card p,
+    .customer-dashboard .previous-comment p {
+        color: #475569;
+        font-size: 14px;
+        line-height: 1.7;
+        margin: 8px 0 0;
+        overflow-wrap: anywhere;
+    }
+
+    /* Customer Comment Form */
+
+    .customer-dashboard .comments-section label {
+        display: block;
+        color: #163957;
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+
+    .customer-dashboard .comment-help-text {
+        color: #64748b;
+        font-size: 13px;
+        line-height: 1.6;
+        margin-bottom: 12px;
+    }
+
+    .customer-dashboard textarea {
+        display: block;
+        width: 100%;
+        min-height: 120px;
+        padding: 14px;
+        border: 1px solid #cbd5e1;
+        border-radius: 10px;
+        background: #f8fafc;
+        color: #334155;
+        font-family: inherit;
+        font-size: 14px;
+        resize: vertical;
+        box-sizing: border-box;
+    }
+
+        .customer-dashboard textarea:focus {
+            outline: none;
+            background: #ffffff;
+            border-color: #0f766e;
+            box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+        }
+
+    .customer-dashboard .comment-actions {
+        display: flex;
+        justify-content: flex-end;
+        margin-top: 14px;
+    }
+
+    .customer-dashboard .post-comment-button {
+        background: linear-gradient( 120deg, #163957, #0f766e );
+        color: #ffffff;
+        border: none;
+        border-radius: 8px;
+        padding: 12px 24px;
+        font-weight: 600;
+        font-size: 14px;
+        cursor: pointer;
+        transition: background 0.2s ease;
+    }
+
+        .customer-dashboard .post-comment-button:hover {
+            background: #115e59;
+        }
+
+    /* Empty Messages */
+
+    .customer-dashboard .empty-message {
+        background: #f8fafc;
+        padding: 16px;
+        border-radius: 8px;
+        color: #64748b;
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    /* No Notice Selected */
+
+    .customer-dashboard .empty-state {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        min-height: 320px;
+        padding: 30px 20px;
+        text-align: center;
+        background: #f8fafc;
+        border: 1px dashed #cbd5e1;
+        border-radius: 12px;
+        box-sizing: border-box;
+    }
+
+        .customer-dashboard .empty-state::before {
+            content: "";
+            display: block;
+            width: 64px;
+            height: 64px;
+            margin-bottom: 22px;
+            border-radius: 50%;
+            background-color: #dff3f0;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 24 24' fill='none' stroke='%230f766e' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'/%3E%3Cpath d='M14 2v6h6M8 13h8M8 17h5'/%3E%3C/svg%3E");
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        .customer-dashboard .empty-state h2 {
+            font-size: 24px;
+            color: #163957;
+            font-weight: 700;
+            margin: 0 0 12px;
+        }
+
+        .customer-dashboard .empty-state p {
+            color: #64748b;
+            font-size: 15px;
+            line-height: 1.7;
+            max-width: 400px;
+            margin: 0;
+        }
+
+    /* Keyboard Accessibility */
+
+    .customer-dashboard a:focus-visible,
+    .customer-dashboard button:focus-visible {
+        outline: 3px solid #0f766e;
+        outline-offset: 4px;
+    }
+
+/* Responsive Dashboard */
+
+@media (max-width: 850px) {
+
+    .customer-dashboard {
+        padding: 18px;
+    }
+
+        .customer-dashboard .findings-layout {
+            grid-template-columns: 1fr;
+        }
+}
+
+@media (max-width: 576px) {
+
+    .customer-dashboard {
+        padding: 12px;
+    }
+
+        .customer-dashboard .customer-header {
+            padding: 18px;
+        }
+
+        .customer-dashboard .brand {
+            font-size: 25px;
+        }
+
+        .customer-dashboard .customer-header-right {
+            gap: 10px;
+        }
+
+            .customer-dashboard .customer-header-right span {
+                display: none;
+            }
+
+        .customer-dashboard .dashboard-content > h1 {
+            font-size: 26px;
+        }
+
+        .customer-dashboard .notices-panel,
+        .customer-dashboard .notice-details-panel {
+            padding: 18px;
+        }
+
+        .customer-dashboard .notice-metadata {
+            grid-template-columns: 1fr;
+        }
+
+        .customer-dashboard .post-comment-button {
+            width: 100%;
+        }
+
+        .customer-dashboard .empty-state {
+            min-height: 260px;
+        }
+}
