@@ -26,8 +26,9 @@ namespace ANDtr_Safety_Notice_Platform.Data
             base.OnModelCreating(modelBuilder);
 
             modelBuilder.Entity<User>()
-                .Property(u => u.Email)
-                .UseCollation("NOCASE");
+    .Property(u => u.Email)
+    .HasMaxLength(256)
+    .UseCollation("Latin1_General_100_CI_AS");
 
             modelBuilder.Entity<User>()
                 .HasIndex(u => u.Email)
