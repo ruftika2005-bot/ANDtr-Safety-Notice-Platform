@@ -41,76 +41,34 @@ namespace ANDtr_Safety_Notice_Platform.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> LoginSubmit(
-            string role,
-            string email,
-            string password)
+    string role,
+    string email,
+    string password)
         {
- 
-email = email?.Trim() ?? "";
+            email = email?.Trim() ?? "";
 
-// US04 - Temporary Employee Login
-if (role == "Employee")
-{
-    if (!HttpContext.RequestServices
-        .GetRequiredService<IWebHostEnvironment>()
-        .IsDevelopment())
-    {
-        return NotFound();
-    }
+            // Validate selected role
+            if (role != "Employee" && role != "Customer")
+            {
+                return BadRequest("Invalid login role.");
+            }
 
-    const string employeeEmail = "employee@andtr.test";
-    const string employeePassword = "Employee@123";
-
-    if (email == employeeEmail &&
-        password == employeePassword)
-    {
-        var employeeClaims = new List<Claim>
-        {
-            new Claim(ClaimTypes.NameIdentifier, "demo-employee"),
-            new Claim(ClaimTypes.Name, "Demo Employee"),
-            new Claim(ClaimTypes.Email, employeeEmail),
-            new Claim(ClaimTypes.Role, "Employee")
-        };
-
-        var employeeIdentity = new ClaimsIdentity(
-            employeeClaims,
-            CookieAuthenticationDefaults.AuthenticationScheme);
-
-        var employeePrincipal =
-            new ClaimsPrincipal(employeeIdentity);
-
-        await HttpContext.SignInAsync(
-            CookieAuthenticationDefaults.AuthenticationScheme,
-            employeePrincipal);
-
-        return RedirectToAction("Index", "Notices");
-    }
-
-    ViewBag.Role = "Employee";
-    ViewBag.ErrorMessage = "Invalid employee email or password.";
-
-    return View("Login");
-}
-
-// Continue with customer login
-if (role != "Customer")
-{
-    return BadRequest("Invalid login role.");
-}
-
+            // Find the user in the database
             var user = await _context.Users
                 .FirstOrDefaultAsync(u =>
                     u.Email == email &&
-                    u.Role == "Customer" &&
+                    u.Role == role &&
                     u.IsActive);
 
             if (user == null)
             {
-                ViewBag.Role = "Customer";
+                ViewBag.Role = role;
                 ViewBag.ErrorMessage = "Invalid email or password.";
+
                 return View("Login");
             }
 
+            // Verify password
             var passwordHasher = new PasswordHasher<User>();
 
             var result = passwordHasher.VerifyHashedPassword(
@@ -120,18 +78,23 @@ if (role != "Customer")
 
             if (result == PasswordVerificationResult.Failed)
             {
-                ViewBag.Role = "Customer";
+                ViewBag.Role = role;
                 ViewBag.ErrorMessage = "Invalid email or password.";
+
                 return View("Login");
             }
 
-            // Create the authenticated customer identity
+            // Create authenticated user identity
             var claims = new List<Claim>
     {
-        new Claim(ClaimTypes.NameIdentifier, user.User_ID.ToString()),
+        new Claim(ClaimTypes.NameIdentifier,
+            user.User_ID.ToString()),
+
         new Claim(ClaimTypes.Name, user.FullName),
+
         new Claim(ClaimTypes.Email, user.Email),
-        new Claim(ClaimTypes.Role, "Customer")
+
+        new Claim(ClaimTypes.Role, user.Role)
     };
 
             var identity = new ClaimsIdentity(
@@ -144,9 +107,16 @@ if (role != "Customer")
                 CookieAuthenticationDefaults.AuthenticationScheme,
                 principal);
 
-            // Redirect authenticated customer to Customer Dashboard
+            // Redirect Employee
+            if (user.Role == "Employee")
+            {
+                return RedirectToAction("Index", "Notices");
+            }
+
+            // Redirect Customer
             return RedirectToAction("Dashboard", "Customer");
         }
+
 
         public IActionResult SignUp()
         {
