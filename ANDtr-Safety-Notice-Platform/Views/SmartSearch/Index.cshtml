@@ -1,0 +1,20 @@
+@model ANDtr_Safety_Notice_Platform.Models.SmartSearch.SmartSearchPageViewModel
+@{ ViewData["Title"] = "Smart Search"; }
+<div class="container my-4">
+    <h2>Smart Search</h2><p>Find safety notices using suggestions, similar terms and typo-tolerant matching.</p>
+    <form asp-action="Index" method="get" class="card card-body mb-3">
+        <label for="keyword" class="form-label">Search notices</label>
+        <div class="input-group"><input id="keyword" name="keyword" value="@Model.Keyword" class="form-control" list="smartSuggestions" placeholder="Try pacemaker or pacmaker" /><button class="btn btn-primary">Search</button></div>
+        <datalist id="smartSuggestions"></datalist>
+        <div class="form-check mt-2"><input class="form-check-input" type="checkbox" id="includeSimilar" name="includeSimilar" value="true" checked="@Model.IncludeSimilarTerms" /><label class="form-check-label" for="includeSimilar">Include similar terms</label></div>
+    </form>
+    @if (!string.IsNullOrWhiteSpace(Model.DidYouMean)) { <p>Did you mean <a asp-action="Index" asp-route-keyword="@Model.DidYouMean">@Model.DidYouMean</a>?</p> }
+    @if (!string.IsNullOrWhiteSpace(Model.Keyword)) {
+        <h4>Results (@Model.Results.Count)</h4>
+        if (Model.Results.Count == 0) { <div class="alert alert-info">No matching notices found.</div> }
+        foreach (var item in Model.Results) {
+            <div class="card mb-3"><div class="card-body"><div class="d-flex justify-content-between"><h5>@item.Notice.Title</h5><span class="badge bg-secondary">@item.Notice.Severity</span></div><p class="text-muted mb-1">@item.Notice.Manufacturer · @item.Notice.EquipmentType</p><p>@item.Notice.Summary</p><small class="text-primary">@item.MatchReason</small></div></div>
+        }
+    }
+</div>
+@section Scripts { <script src="~/js/smart-search.js" asp-append-version="true"></script> }
