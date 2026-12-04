@@ -85,6 +85,21 @@ namespace ANDtr_Safety_Notice_Platform.Controllers
             {
                 var findingId = model.SelectedNotice.SharedFindingId;
 
+                // Retrieve shared employee comments
+                model.SelectedNotice.EmployeeComments =
+                    await _context.Comments
+                        .Where(c =>
+                            c.Shared_Finding_ID == findingId &&
+                            c.User.Role == "Employee")
+                        .OrderByDescending(c => c.Created_At)
+                        .Select(c => new EmployeeCommentViewModel
+                        {
+                            AuthorName = c.User.FullName,
+                            Text = c.Text,
+                            CreatedAt = c.Created_At
+                        })
+                        .ToListAsync();
+
                 model.SelectedNotice.CustomerComments =
                     await _context.Comments
                         .Where(c =>
