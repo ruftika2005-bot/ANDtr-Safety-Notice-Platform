@@ -41,7 +41,8 @@
                         <a asp-controller="Customer"
                            asp-action="Dashboard"
                            asp-route-id="@notice.Id"
-                           class="notice-card @(Model.SelectedNotice?.Id == notice.Id ? "selected" : "")">
+                           asp-route-sharedFindingId="@notice.SharedFindingId"
+                           class="notice-card @(Model.SelectedNotice?.Id == notice.Id && Model.SelectedNotice?.SharedFindingId == notice.SharedFindingId ? "selected" : "")">
 
                             <h3>@notice.Title</h3>
 
@@ -159,6 +160,13 @@
 
                         <h2>Your Comments</h2>
 
+                        @if (TempData["CommentError"] != null)
+                        {
+                            <p class="text-danger" role="alert">
+                                @TempData["CommentError"]
+                            </p>
+                        }
+
                         <form asp-controller="Customer"
                               asp-action="PostComment"
                               method="post">
@@ -167,12 +175,16 @@
                                    name="noticeId"
                                    value="@notice.Id" />
 
+                            <input type="hidden"
+                                   name="sharedFindingId"
+                                   value="@notice.SharedFindingId" />
+
                             <label for="commentText">
                                 Add Your Comment
                             </label>
 
                             <p class="comment-help-text">
-                                Share your questions or feedback about this medical device safety notice.
+                                Share your questions or feedback about this shared finding.
                             </p>
 
                             <textarea id="commentText"
@@ -216,7 +228,7 @@
                         else
                         {
                             <p class="empty-message">
-                                You haven't commented on this notice yet.
+                                You haven't commented on this shared finding yet.
                             </p>
                         }
 
