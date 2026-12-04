@@ -15,6 +15,17 @@
     <h2>Medical Device Safety Notices</h2>
     <p>Search, filter and sort safety and recall notices.</p>
 
+    @if (User.IsInRole("Employee"))
+{
+    <div class="mb-3">
+        <a asp-controller="EmployeeComments"
+           asp-action="Index"
+           class="btn btn-outline-primary">
+            Customer Comments
+        </a>
+    </div>
+}
+
     <form asp-controller="Notices" asp-action="Index" method="get" class="card p-3 mb-4">
         <div class="row g-3">
             <div class="col-md-6">

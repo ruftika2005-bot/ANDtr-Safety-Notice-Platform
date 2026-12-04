@@ -1,8 +1,11 @@
 ﻿@model ANDtr_Safety_Notice_Platform.Models.CustomerDashboardViewModel
+
 @{
     Layout = null;
 }
+
 <link rel="stylesheet" href="@Url.Content("~/css/site.css")" />
+
 @{
     ViewData["Title"] = "Shared Findings";
 }
@@ -11,9 +14,11 @@
 
     <!-- Header -->
     <header class="customer-header">
+
         <div class="brand">ANDtr</div>
 
         <div class="customer-header-right">
+
             <span>Customer account</span>
             <form asp-controller="Home"
                   asp-action="Logout"
@@ -27,6 +32,7 @@
 
             </form>
         </div>
+
     </header>
 
     <main class="dashboard-content">
@@ -64,6 +70,7 @@
 
                             <p>
                                 <strong>Severity:</strong>
+
                                 <span class="severity @notice.Severity.ToLowerInvariant()">
                                     @notice.Severity
                                 </span>
@@ -98,6 +105,7 @@
                         <h3>@notice.Title</h3>
 
                         <div class="notice-metadata">
+
                             <span>
                                 <strong>Manufacturer:</strong>
                                 @notice.Manufacturer
@@ -108,22 +116,27 @@
                                 @notice.Date.ToString("dd MMM yyyy")
                             </span>
 
-                           
                             <span>
                                 <strong>Severity:</strong>
+
                                 <span class="severity @notice.Severity.ToLowerInvariant()">
                                     @notice.Severity
                                 </span>
                             </span>
+
                             <span>
                                 <strong>Device type:</strong>
                                 @notice.DeviceType
                             </span>
+
                         </div>
 
                         <div class="notice-summary">
+
                             <h4>Summary</h4>
+
                             <p>@notice.Summary</p>
+
                         </div>
 
                     </div>
@@ -140,11 +153,13 @@
                                 <article class="comment-card employee-comment">
 
                                     <div class="comment-header">
+
                                         <strong>@comment.AuthorName</strong>
 
                                         <time>
                                             @comment.CreatedAt.ToString("dd MMM yyyy")
                                         </time>
+
                                     </div>
 
                                     <p>@comment.Text</p>
@@ -201,10 +216,12 @@
                                       required></textarea>
 
                             <div class="comment-actions">
+
                                 <button type="submit"
                                         class="post-comment-button">
                                     Post Comment
                                 </button>
+
                             </div>
 
                         </form>
@@ -243,8 +260,13 @@
                 else
                 {
                     <div class="empty-state">
+
                         <h2>No Notice Selected</h2>
-                        <p>Select a shared notice from the left to view its details.</p>
+
+                        <p>
+                            Select a shared notice from the left to view its details.
+                        </p>
+
                     </div>
                 }
 

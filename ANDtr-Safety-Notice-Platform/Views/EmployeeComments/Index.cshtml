@@ -1,0 +1,345 @@
+﻿@using ANDtr_Safety_Notice_Platform.Models
+@using System.Linq
+@model List<SharedFinding>
+
+@{
+    Layout = null;
+
+    ViewData["Title"] = "Customer Comments";
+
+    var sharedNotices =
+        ViewBag.SharedNotices as List<SharedNotice>
+        ?? new List<SharedNotice>();
+
+    var allComments =
+        ViewBag.AllComments as List<Comment>
+        ?? new List<Comment>();
+
+    var selectedFinding =
+        ViewBag.SelectedFinding as SharedFinding;
+
+    var selectedComments =
+        ViewBag.SelectedComments as List<Comment>
+        ?? new List<Comment>();
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1" />
+
+    <title>Customer Comments | ANDtr</title>
+
+    <link rel="stylesheet"
+          href="@Url.Content("~/css/employee-comments.css")" />
+</head>
+
+<body>
+
+    <header class="top-header">
+
+        <div class="brand">ANDtr</div>
+
+        <nav>
+            <a asp-controller="Notices"
+               asp-action="Index">Search</a>
+
+            <a asp-controller="EmployeeComments"
+               asp-action="Index">Shared Findings</a>
+
+            <span>@User.Identity?.Name</span>
+        </nav>
+
+    </header>
+
+    <main class="comments-container">
+
+        <div class="breadcrumb">
+            Shared Findings &gt; Customer Comments
+        </div>
+
+        <div class="page-heading">
+
+            <h1>Customer Comments</h1>
+
+            <a asp-controller="Notices"
+               asp-action="Index"
+               class="outline-button">
+                Back to Notices
+            </a>
+
+        </div>
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="success-message">
+                @TempData["SuccessMessage"]
+            </div>
+        }
+
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="error-message">
+                @TempData["ErrorMessage"]
+            </div>
+        }
+
+        <div class="comments-grid">
+
+            <!-- LEFT PANEL -->
+
+            <aside class="panel">
+
+                <h2>Shared Notices</h2>
+
+                @if (!Model.Any())
+                {
+                    <div class="empty-message">
+                        No shared notices available.
+                    </div>
+                }
+
+                @foreach (var finding in Model)
+                {
+                    var notices = sharedNotices
+                        .Where(n =>
+                            n.Shared_Finding_ID ==
+                            finding.Shared_Finding_ID)
+                        .ToList();
+
+                    var unreadCount = allComments.Count(c =>
+                        c.Shared_Finding_ID ==
+                        finding.Shared_Finding_ID &&
+                        c.Read_At == null);
+
+                    <a asp-controller="EmployeeComments"
+                       asp-action="Index"
+                       asp-route-id="@finding.Shared_Finding_ID"
+                       class="notice-card @(selectedFinding?.Shared_Finding_ID == finding.Shared_Finding_ID ? "selected" : "")">
+
+                        <div class="notice-heading">
+
+                            <strong>
+                                @finding.Finding_Title
+                            </strong>
+
+                            @if (unreadCount > 0)
+                            {
+                                <span class="new-badge">
+                                    New (@unreadCount)
+                                </span>
+                            }
+
+                        </div>
+
+                        @foreach (var item in notices)
+                        {
+                            <p>
+                                @item.ReviewNotice.Notice.Title
+                            </p>
+                        }
+
+                    </a>
+                }
+
+            </aside>
+
+            <!-- RIGHT PANEL -->
+
+            <section class="panel">
+
+                @if (selectedFinding != null)
+                {
+                    <h2>@selectedFinding.Finding_Title</h2>
+
+                    <!-- ANALYSIS SECTION -->
+
+                    <form asp-controller="EmployeeComments"
+                          asp-action="UpdateAnalysis"
+                          method="post">
+
+                        @Html.AntiForgeryToken()
+
+                        <input type="hidden"
+                               name="findingId"
+                               value="@selectedFinding.Shared_Finding_ID" />
+
+                        <div class="section-heading">
+
+                            <h2>My Analysis</h2>
+
+                            <button type="button"
+                                    class="outline-button"
+                                    onclick="enableAnalysis()">
+                                Edit
+                            </button>
+
+                        </div>
+
+                        <textarea id="analysis"
+                                  name="analysis"
+                                  maxlength="4000"
+                                  required
+                                  readonly>@selectedFinding.Analysis_Finding</textarea>
+
+                        <div class="button-row">
+
+                            <button type="submit"
+                                    id="updateButton"
+                                    class="primary-button"
+                                    disabled>
+                                Update Analysis
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                    <!-- CUSTOMER COMMENTS -->
+
+                    <h2>
+                        Customer Comments (@selectedComments.Count)
+                    </h2>
+
+                    @if (!selectedComments.Any())
+                    {
+                        <div class="empty-message">
+                            No customer comments available.
+                        </div>
+                    }
+
+                    @foreach (var comment in selectedComments)
+                    {
+                        <article class="comment-card">
+
+                            <div class="comment-header">
+
+                                <div class="avatar">
+                                    @comment.User.FullName.FirstOrDefault()
+                                </div>
+
+                                <strong>
+                                    @comment.User.FullName
+                                </strong>
+
+                                <span class="comment-date">
+                                    @comment.Created_At.ToString("dd MMM yyyy")
+                                </span>
+
+                            </div>
+
+                            <p class="comment-text">
+                                @comment.Text
+                            </p>
+
+                            @if (!string.IsNullOrWhiteSpace(
+                                comment.Employee_Reply))
+                            {
+                                <div class="employee-reply">
+
+                                    <strong>Employee Reply</strong>
+
+                                    <p>@comment.Employee_Reply</p>
+
+                                </div>
+                            }
+
+                            <div class="button-row">
+
+                                <button type="button"
+                                        class="outline-button"
+                                        onclick="showReply(@comment.Comment_ID)">
+                                    Reply
+                                </button>
+
+                            </div>
+
+                            <form asp-controller="EmployeeComments"
+                                  asp-action="PostReply"
+                                  method="post"
+                                  id="reply-@comment.Comment_ID"
+                                  class="reply-form"
+                                  hidden>
+
+                                @Html.AntiForgeryToken()
+
+                                <input type="hidden"
+                                       name="commentId"
+                                       value="@comment.Comment_ID" />
+
+                                <label>Write a Reply</label>
+
+                                <textarea name="reply"
+                                          placeholder="Write a reply..."
+                                          maxlength="1000"
+                                          required>@comment.Employee_Reply</textarea>
+
+                                <div class="button-row">
+
+                                    <button type="submit"
+                                            class="primary-button">
+                                        Post Reply
+                                    </button>
+
+                                </div>
+
+                            </form>
+
+                        </article>
+                    }
+                }
+                else
+                {
+                    <h2>My Analysis</h2>
+
+                    <div class="empty-message">
+                        Select a shared notice to view your analysis.
+                    </div>
+
+                    <h2>Customer Comments (0)</h2>
+
+                    <div class="empty-message">
+                        No customer comments available.
+                    </div>
+                }
+
+            </section>
+
+        </div>
+
+    </main>
+
+    <script>
+
+            function enableAnalysis() {
+
+                const analysis =
+                    document.getElementById("analysis");
+
+                analysis.readOnly = false;
+
+                document.getElementById(
+                    "updateButton").disabled = false;
+
+                analysis.focus();
+            }
+
+            function showReply(commentId) {
+
+                const form = document.getElementById(
+                    "reply-" + commentId);
+
+                form.hidden = !form.hidden;
+
+                if (!form.hidden) {
+                    form.querySelector("textarea").focus();
+                }
+            }
+
+    </script>
+
+</body>
+</html>
