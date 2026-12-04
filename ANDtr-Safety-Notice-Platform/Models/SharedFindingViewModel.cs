@@ -7,6 +7,7 @@ namespace ANDtr_Safety_Notice_Platform.Models
     public class SharedFindingViewModel
     {
         public int Id { get; set; }
+        public int SharedFindingId { get; set; }
         public string Title { get; set; } = string.Empty;
         public string Manufacturer { get; set; } = string.Empty;
         public DateTime Date { get; set; }
