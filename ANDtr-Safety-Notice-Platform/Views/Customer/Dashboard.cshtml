@@ -15,11 +15,17 @@
 
         <div class="customer-header-right">
             <span>Customer account</span>
-            <a asp-controller="Home"
-               asp-action="Index"
-               class="logout-button">
-                Log out
-            </a>
+            <form asp-controller="Home"
+                  asp-action="Logout"
+                  method="post"
+                  style="margin: 0;">
+
+                <button type="submit"
+                        class="logout-button">
+                    Log out
+                </button>
+
+            </form>
         </div>
     </header>
 

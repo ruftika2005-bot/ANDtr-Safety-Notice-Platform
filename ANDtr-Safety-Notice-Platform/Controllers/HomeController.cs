@@ -207,7 +207,15 @@ namespace ANDtr_Safety_Notice_Platform.Controllers
             return RedirectToAction("Login", new { role = "Customer" });
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Logout()
+        {
+            await HttpContext.SignOutAsync(
+                CookieAuthenticationDefaults.AuthenticationScheme);
 
+            return RedirectToAction("Index", "Home");
+        }
         public IActionResult Privacy()
         {
             return View();
