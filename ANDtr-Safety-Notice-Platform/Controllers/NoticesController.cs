@@ -144,6 +144,35 @@ namespace ANDtr_Safety_Notice_Platform.Controllers
             return View(results);
         }
 
+        // US02: View full medical device safety notice
+        [HttpGet]
+        [Authorize(Roles = "Employee")]
+        public async Task<IActionResult> Details(int? id)
+        {
+            // Validate the notice ID
+            if (!id.HasValue || id.Value <= 0)
+            {
+                return NotFound();
+            }
+
+            // Retrieve the selected notice
+            var notice = await _context.Notices
+                .AsNoTracking()
+                .Include(n => n.ManufacturerDetails)
+                .Include(n => n.EquipmentTypeDetails)
+                .FirstOrDefaultAsync(n =>
+                    n.Notice_ID == id.Value);
+
+            // Handle notices that do not exist
+            if (notice == null)
+            {
+                return NotFound();
+            }
+
+            // Display the full notice details
+            return View(notice);
+        }
+
         // US01: Compare medical device safety notices
         [Authorize(Roles = "Employee")]
         [HttpGet]

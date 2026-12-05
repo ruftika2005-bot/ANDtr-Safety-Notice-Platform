@@ -1,0 +1,304 @@
+﻿@model ANDtr_Safety_Notice_Platform.Models.Notice
+
+@{
+    ViewData["Title"] = "Full Notice Details";
+
+    string DisplayValue(string? value)
+    {
+        return string.IsNullOrWhiteSpace(value)
+            ? "Not provided"
+            : value;
+    }
+
+    var severityClass = Model.Severity switch
+    {
+        "Critical" => "severity-critical",
+        "High" => "severity-high",
+        "Medium" => "severity-medium",
+        "Low" => "severity-low",
+        _ => "severity-default"
+    };
+
+    bool validSource =
+        Uri.TryCreate(Model.SourceUrl, UriKind.Absolute, out var sourceUri)
+        && (sourceUri.Scheme == "https" || sourceUri.Scheme == "http");
+}
+
+<style>
+    .notice-container {
+        max-width: 1000px;
+        margin: 35px auto;
+        padding: 15px;
+    }
+
+    .notice-header {
+        background: #173650;
+        color: white;
+        padding: 30px;
+        border-radius: 12px;
+        margin-bottom: 25px;
+    }
+
+        .notice-header h2 {
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+    .notice-section {
+        background: white;
+        border: 1px solid #dce3ea;
+        border-radius: 10px;
+        padding: 25px;
+        margin-bottom: 20px;
+        overflow-wrap: anywhere;
+    }
+
+        .notice-section h4 {
+            color: #173650;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+    .notice-label {
+        color: #173650;
+        font-weight: 600;
+        margin-bottom: 5px;
+    }
+
+    .notice-value {
+        color: #374151;
+        margin-bottom: 20px;
+        white-space: pre-wrap;
+    }
+
+    .severity-label {
+        display: inline-block;
+        padding: 7px 15px;
+        border-radius: 6px;
+        font-weight: 600;
+    }
+
+    .severity-critical {
+        background: #f8d7da;
+        color: #842029;
+    }
+
+    .severity-high {
+        background: #fff3cd;
+        color: #664d03;
+    }
+
+    .severity-medium {
+        background: #ffe5c2;
+        color: #854d0e;
+    }
+
+    .severity-low {
+        background: #d1e7dd;
+        color: #0f5132;
+    }
+
+    .severity-default {
+        background: #e9ecef;
+        color: #495057;
+    }
+
+    .hazard-section {
+        background: #fff8e1;
+        border-left: 5px solid #e0a800;
+    }
+
+    .action-section {
+        background: #eaf5ed;
+        border-left: 5px solid #198754;
+    }
+
+    .btn-notice {
+        background: #173650;
+        color: white;
+        padding: 10px 20px;
+        border-radius: 6px;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+        .btn-notice:hover {
+            background: #244b68;
+            color: white;
+        }
+</style>
+
+<div class="notice-container">
+
+    <!-- Notice heading -->
+    <div class="notice-header">
+        <p class="mb-2">Medical Device Safety Notice</p>
+
+        <h2>@Model.Title</h2>
+
+        <p class="mb-2">
+            Published:
+            @Model.DatePublished.ToString("dd MMM yyyy")
+        </p>
+
+        <span class="severity-label @severityClass">
+            Severity: @DisplayValue(Model.Severity)
+        </span>
+    </div>
+
+    <!-- General notice information -->
+    <div class="notice-section">
+
+        <h4>General Information</h4>
+
+        <div class="row">
+
+            <div class="col-md-6">
+                <div class="notice-label">
+                    Notice Reference
+                </div>
+
+                <div class="notice-value">
+                    @DisplayValue(Model.Notice_Reference)
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="notice-label">
+                    Manufacturer
+                </div>
+
+                <div class="notice-value">
+                    @DisplayValue(Model.ManufacturerDetails?.Manufacturer_Name
+                        ?? Model.Manufacturer)
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="notice-label">
+                    Equipment Type
+                </div>
+
+                <div class="notice-value">
+                    @DisplayValue(Model.EquipmentTypeDetails?.Type_Name
+                        ?? Model.EquipmentType)
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="notice-label">
+                    Model
+                </div>
+
+                <div class="notice-value">
+                    @DisplayValue(Model.Model)
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="notice-label">
+                    Serial Numbers
+                </div>
+
+                <div class="notice-value">
+                    @DisplayValue(Model.Serial_Numbers)
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="notice-label">
+                    Published Date
+                </div>
+
+                <div class="notice-value">
+                    @Model.DatePublished.ToString("dd MMM yyyy")
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Summary -->
+    <div class="notice-section">
+
+        <h4>Notice Summary</h4>
+
+        <p class="notice-value mb-0">
+            @DisplayValue(Model.Summary)
+        </p>
+
+    </div>
+
+    <!-- Full description -->
+    <div class="notice-section">
+
+        <h4>Full Description</h4>
+
+        <p class="notice-value mb-0">
+            @DisplayValue(Model.Description)
+        </p>
+
+    </div>
+
+    <!-- Hazard and risk -->
+    <div class="notice-section hazard-section">
+
+        <h4>Hazard / Risk</h4>
+
+        <p class="notice-value mb-0">
+            @DisplayValue(Model.HazardRisk)
+        </p>
+
+    </div>
+
+    <!-- Recommended action -->
+    <div class="notice-section action-section">
+
+        <h4>Recommended Action</h4>
+
+        <p class="notice-value mb-0">
+            @DisplayValue(Model.RecommendedAction)
+        </p>
+
+    </div>
+
+    <!-- Original notice source -->
+    <div class="notice-section">
+
+        <h4>Original Notice Source</h4>
+
+        @if (validSource)
+        {
+            <a href="@Model.SourceUrl"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="btn btn-outline-primary">
+
+                View Original Notice
+
+            </a>
+        }
+        else
+        {
+            <p class="text-muted mb-0">
+                Source URL not provided or invalid.
+            </p>
+        }
+
+    </div>
+
+    <!-- Navigation -->
+    <div class="d-flex flex-wrap gap-2 mb-4">
+
+        <a asp-controller="Notices"
+           asp-action="Index"
+           class="btn-notice">
+
+            Back to Notices
+
+        </a>
+
+    </div>
+
+</div>
