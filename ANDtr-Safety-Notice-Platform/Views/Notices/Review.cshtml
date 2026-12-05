@@ -1,0 +1,300 @@
+﻿@model ANDtr_Safety_Notice_Platform.Models.Notice
+@using ANDtr_Safety_Notice_Platform.Models
+
+@{
+    ViewData["Title"] = "Add Comments & Analysis";
+
+    var savedFindings = ViewBag.SavedFindings
+        as IEnumerable<ReviewNotice>
+        ?? new List<ReviewNotice>();
+}
+
+<style>
+    .review-container {
+        max-width: 1050px;
+        margin: 30px auto;
+        padding: 15px;
+    }
+
+    .review-header {
+        background-color: #173650;
+        color: white;
+        padding: 25px;
+        border-radius: 10px;
+        margin-bottom: 25px;
+    }
+
+    .review-card {
+        background-color: white;
+        border: 1px solid #dee2e6;
+        border-radius: 10px;
+        padding: 25px;
+        margin-bottom: 25px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+
+        .review-card h4 {
+            color: #173650;
+            margin-bottom: 20px;
+        }
+
+    .form-label {
+        font-weight: 600;
+        color: #344054;
+    }
+
+    .form-control, .form-select {
+        border-radius: 6px;
+        padding: 10px;
+    }
+
+    .save-button {
+        background-color: #173650;
+        color: white;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 6px;
+    }
+
+        .save-button:hover {
+            background-color: #254f70;
+            color: white;
+        }
+
+    .finding-card {
+        background-color: #f8fafc;
+        border: 1px solid #dee2e6;
+        border-left: 4px solid #173650;
+        border-radius: 6px;
+        padding: 20px;
+        margin-bottom: 15px;
+    }
+
+    .finding-text {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+
+    .required-star {
+        color: #dc3545;
+    }
+</style>
+
+<div class="review-container">
+
+    <div class="review-header">
+        <h2>Add Comments & Analysis</h2>
+        <p class="mb-0">
+            Record your findings for the selected medical device safety notice.
+        </p>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success" role="alert">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger" role="alert">
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+    <!-- Selected notice information -->
+    <div class="review-card">
+
+        <h4>Selected Medical Device Notice</h4>
+
+        <h5>@Model.Title</h5>
+
+        <div class="row mt-3">
+
+            <div class="col-md-6">
+                <p>
+                    <strong>Manufacturer:</strong>
+                    @Model.Manufacturer
+                </p>
+
+                <p>
+                    <strong>Equipment Type:</strong>
+                    @Model.EquipmentType
+                </p>
+            </div>
+
+            <div class="col-md-6">
+                <p>
+                    <strong>Severity:</strong>
+                    @Model.Severity
+                </p>
+
+                <p>
+                    <strong>Published Date:</strong>
+                    @Model.DatePublished.ToString("dd MMM yyyy")
+                </p>
+            </div>
+
+        </div>
+
+        <p>
+            <strong>Summary:</strong>
+            @Model.Summary
+        </p>
+
+    </div>
+
+    <!-- Comments and analysis form -->
+    <div class="review-card">
+
+        <h4>Employee Comments & Risk Analysis</h4>
+
+        <form method="post"
+              action="@Url.Action("SaveAnalysis", "Notices")">
+
+            @Html.AntiForgeryToken()
+
+            <input type="hidden"
+                   name="noticeId"
+                   value="@Model.Notice_ID" />
+
+            <div class="mb-3">
+
+                <label for="reviewTitle" class="form-label">
+                    Review Title
+                    <span class="required-star">*</span>
+                </label>
+
+                <input type="text"
+                       id="reviewTitle"
+                       name="reviewTitle"
+                       class="form-control"
+                       placeholder="Enter review title"
+                       required />
+
+            </div>
+
+            <div class="mb-3">
+
+                <label for="employeeNote" class="form-label">
+                    Employee Comment
+                    <span class="required-star">*</span>
+                </label>
+
+                <textarea id="employeeNote"
+                          name="employeeNote"
+                          class="form-control"
+                          rows="4"
+                          placeholder="Enter your comments about this notice..."
+                          required></textarea>
+
+            </div>
+
+            <div class="mb-3">
+
+                <label for="analysisFinding" class="form-label">
+                    Risk Analysis / Findings
+                    <span class="required-star">*</span>
+                </label>
+
+                <textarea id="analysisFinding"
+                          name="analysisFinding"
+                          class="form-control"
+                          rows="5"
+                          placeholder="Describe the identified risks and your analysis..."
+                          required></textarea>
+
+            </div>
+
+            <div class="mb-4">
+
+                <label for="priority" class="form-label">
+                    Priority
+                    <span class="required-star">*</span>
+                </label>
+
+                <select id="priority"
+                        name="priority"
+                        class="form-select"
+                        required>
+
+                    <option value="Low">Low</option>
+                    <option value="Medium" selected>Medium</option>
+                    <option value="High">High</option>
+
+                </select>
+
+            </div>
+
+            <button type="submit" class="save-button">
+                Save Comments & Analysis
+            </button>
+
+            <a href="@Url.Action("Index", "Notices")"
+               class="btn btn-outline-secondary ms-2">
+                Back to Notices
+            </a>
+
+        </form>
+
+    </div>
+
+    <!-- Previously saved findings -->
+    <div class="review-card">
+
+        <h4>Previously Saved Comments & Analysis</h4>
+
+        @if (!savedFindings.Any())
+        {
+            <div class="alert alert-info">
+                No comments or analysis have been saved for this notice yet.
+            </div>
+        }
+        else
+        {
+            @foreach (var finding in savedFindings)
+            {
+                <div class="finding-card">
+
+                    <h5>@finding.Review.Title</h5>
+
+                    <p class="text-muted">
+                        Saved:
+                        @finding.Added_At.ToString("dd MMM yyyy HH:mm") UTC
+                    </p>
+
+                    <p>
+                        <strong>Priority:</strong>
+
+                        @if (finding.Priority == "High")
+                        {
+                            <span class="badge bg-danger">High</span>
+                        }
+                        else if (finding.Priority == "Medium")
+                        {
+                            <span class="badge bg-warning text-dark">
+                                Medium
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-success">Low</span>
+                        }
+                    </p>
+
+                    <strong>Employee Comment:</strong>
+
+                    <p class="finding-text">@finding.Employee_Note</p>
+
+                    <strong>Risk Analysis / Findings:</strong>
+
+                    <p class="finding-text">@finding.Analysis_Finding</p>
+
+                </div>
+            }
+        }
+
+    </div>
+
+</div>
