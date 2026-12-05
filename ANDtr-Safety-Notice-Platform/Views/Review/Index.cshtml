@@ -1,0 +1,166 @@
+﻿@model ReviewWorkspaceViewModel
+
+@{
+    ViewData["Title"] = "Review Workspace";
+    var review = Model.CurrentReview;
+}
+
+<link rel="stylesheet"
+      href="~/css/review-workspace.css" />
+
+<h2>Review Workspace</h2>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["Error"]
+    </div>
+}
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Success"]
+    </div>
+}
+
+<div class="review-workspace">
+
+    <!-- LEFT PANEL -->
+    <aside class="workspace-panel">
+
+        <h4>Saved reviews</h4>
+
+        <form asp-action="Create" method="post">
+
+            <input type="text"
+                   name="title"
+                   placeholder="Review title"
+                   required />
+
+            <textarea name="description"
+                      placeholder="Description"></textarea>
+
+            <button type="submit">
+                + New review
+            </button>
+
+        </form>
+
+        @* US9 saved reviews list goes here *@
+
+    </aside>
+
+    <!-- MIDDLE PANEL -->
+    <main class="workspace-panel">
+
+        @if (review != null)
+        {
+            <h4>@review.Title</h4>
+
+            <p>@Model.SelectedNotices.Count notices</p>
+
+            @* US8 organise controls go here *@
+
+            @foreach (var item in Model.SelectedNotices)
+            {
+                <div class="notice-card">
+                    <strong>@item.Notice.Title</strong>
+
+                    <p>
+                        @item.Notice.EquipmentType |
+                        @item.Notice.Manufacturer
+                    </p>
+
+                    <p>Priority: @item.Priority</p>
+                </div>
+            }
+        }
+        else
+        {
+            <p>Create a new review to get started.</p>
+        }
+
+    </main>
+
+    <!-- RIGHT PANEL -->
+    <aside class="workspace-panel">
+
+        <h4>Add notices to review</h4>
+
+        @if (review != null)
+        {
+            <form asp-action="Index" method="get">
+
+                <input type="hidden"
+                       name="id"
+                       value="@review.Review_ID" />
+
+                <input type="text"
+                       name="keyword"
+                       value="@Model.Keyword"
+                       placeholder="Search notices..." />
+
+                <input type="text"
+                       name="equipment"
+                       value="@Model.Equipment"
+                       placeholder="Equipment type" />
+
+                <select name="severity">
+                    <option value="">All severities</option>
+                    @foreach (var level in new[] {
+                        "Low", "Medium", "High", "Critical" })
+                    {
+                        <option value="@level"
+                                selected="@(Model.Severity == level)">
+                            @level
+                        </option>
+                    }
+                </select>
+
+                <button type="submit">Search</button>
+
+            </form>
+
+            <form asp-action="AddNotices" method="post">
+
+                <input type="hidden"
+                       name="reviewId"
+                       value="@review.Review_ID" />
+
+                @foreach (var notice in Model.AvailableNotices)
+                {
+                    <div class="notice-card">
+
+                        <label>
+                            <input type="checkbox"
+                                   name="noticeIds"
+                                   value="@notice.Notice_ID" />
+
+                            @notice.Title
+                        </label>
+
+                        <p>
+                            @notice.EquipmentType |
+                            @notice.Severity
+                        </p>
+
+                        <a asp-controller="Notices"
+                           asp-action="Details"
+                           asp-route-id="@notice.Notice_ID">
+                            View
+                        </a>
+
+                    </div>
+                }
+
+                <button type="submit">
+                    Add selected to review
+                </button>
+
+            </form>
+        }
+
+    </aside>
+
+</div>

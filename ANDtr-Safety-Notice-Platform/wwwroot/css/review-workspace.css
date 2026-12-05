@@ -1,0 +1,91 @@
+﻿.review-workspace {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr) 300px;
+    gap: 18px;
+    margin-top: 25px;
+    align-items: start;
+}
+
+.workspace-panel {
+    border: 1px solid #cccccc;
+    border-radius: 8px;
+    padding: 18px;
+    background: #ffffff;
+    min-height: 600px;
+    color: #222222;
+}
+
+    .workspace-panel h4 {
+        font-size: 18px;
+        font-weight: 600;
+        margin-bottom: 20px;
+    }
+
+    .workspace-panel input:not([type="checkbox"]),
+    .workspace-panel select,
+    .workspace-panel textarea {
+        width: 100%;
+        padding: 9px;
+        border: 1px solid #cccccc;
+        border-radius: 5px;
+        margin-bottom: 10px;
+    }
+
+    .workspace-panel button {
+        background: #505050;
+        color: white;
+        border: none;
+        padding: 10px 15px;
+        border-radius: 5px;
+        margin-bottom: 12px;
+        cursor: pointer;
+    }
+
+        .workspace-panel button:hover {
+            background: #252525;
+        }
+
+.notice-card,
+.saved-review-card,
+.review-group {
+    border: 1px solid #cccccc;
+    padding: 12px;
+    border-radius: 5px;
+    margin: 12px 0;
+}
+
+    .notice-card p {
+        font-size: 12px;
+        color: #666666;
+        margin-top: 8px;
+    }
+
+.saved-review-card {
+    display: block;
+    text-decoration: none;
+    color: #333333;
+}
+
+    .saved-review-card:hover,
+    .active-review {
+        background: #e5e5e5;
+    }
+
+.organise-bar {
+    display: flex;
+    gap: 10px;
+    padding: 12px;
+    border: 1px solid #cccccc;
+    border-radius: 5px;
+    margin-bottom: 20px;
+}
+
+@media (max-width: 1000px) {
+    .review-workspace {
+        grid-template-columns: 1fr;
+    }
+
+    .workspace-panel {
+        min-height: auto;
+    }
+}
