@@ -1,5 +1,5 @@
-﻿
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using ANDtr_Safety_Notice_Platform.Models;
 using ANDtr_Safety_Notice_Platform.Data;
@@ -18,7 +18,7 @@ namespace ANDtr_Safety_Notice_Platform.Controllers
             _context = context;
         }
 
-        // US01: Search notices
+        // Existing keyword search functionality
         // US06: Filter and sort notices
         [HttpGet]
         public async Task<IActionResult> Index(
@@ -142,6 +142,84 @@ namespace ANDtr_Safety_Notice_Platform.Controllers
             var results = await notices.ToListAsync();
 
             return View(results);
+        }
+
+        // US01: Compare medical device safety notices
+        [Authorize(Roles = "Employee")]
+        [HttpGet]
+        public async Task<IActionResult> Compare(
+            int? firstNoticeId,
+            int? secondNoticeId)
+        {
+            // Load available notices
+            var allNotices = await _context.Notices
+                .AsNoTracking()
+                .OrderBy(n => n.Title)
+                .ToListAsync();
+
+            ViewBag.AllNotices = allNotices;
+
+            // Keep selected notice IDs
+            ViewBag.FirstNoticeId = firstNoticeId;
+            ViewBag.SecondNoticeId = secondNoticeId;
+
+            // Validate incorrect input
+            if (!ModelState.IsValid)
+            {
+                ViewBag.ErrorMessage =
+                    "Invalid notice selection.";
+
+                return View();
+            }
+
+            // Initially display the comparison page
+            if (!firstNoticeId.HasValue &&
+                !secondNoticeId.HasValue)
+            {
+                return View();
+            }
+
+            // Validate both selections
+            if (!firstNoticeId.HasValue ||
+                !secondNoticeId.HasValue)
+            {
+                ViewBag.ErrorMessage =
+                    "Please select two notices to compare.";
+
+                return View();
+            }
+
+            // Prevent comparing the same notice
+            if (firstNoticeId.Value == secondNoticeId.Value)
+            {
+                ViewBag.ErrorMessage =
+                    "Please select two different notices.";
+
+                return View();
+            }
+
+            // Retrieve the first selected notice
+            var firstNotice = allNotices.FirstOrDefault(
+                n => n.Notice_ID == firstNoticeId.Value);
+
+            // Retrieve the second selected notice
+            var secondNotice = allNotices.FirstOrDefault(
+                n => n.Notice_ID == secondNoticeId.Value);
+
+            // Validate that both notices exist
+            if (firstNotice == null || secondNotice == null)
+            {
+                ViewBag.ErrorMessage =
+                    "One or both selected notices could not be found.";
+
+                return View();
+            }
+
+            // Send selected notices to the view
+            ViewBag.FirstNotice = firstNotice;
+            ViewBag.SecondNotice = secondNotice;
+
+            return View();
         }
     }
 }
