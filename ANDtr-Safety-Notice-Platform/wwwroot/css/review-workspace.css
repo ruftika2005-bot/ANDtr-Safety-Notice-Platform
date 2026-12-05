@@ -165,3 +165,145 @@
 #addSelectedButton {
     width: 100%;
 }
+
+/* ==================================
+   US9 - SAVE AND REOPEN REVIEWS
+   ================================== */
+
+.new-review-section {
+    margin-bottom: 20px;
+}
+
+.new-review-button {
+    display: block;
+    background: #505050;
+    color: #ffffff;
+    padding: 12px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+    .new-review-button:hover {
+        background: #252525;
+    }
+
+.new-review-section form {
+    margin-top: 15px;
+}
+
+.new-review-section label {
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 5px;
+}
+
+.review-search-label {
+    display: block;
+    font-weight: 600;
+    font-size: 13px;
+    margin-bottom: 8px;
+}
+
+.saved-review-card {
+    display: block;
+    border: 1px solid #cccccc;
+    border-radius: 5px;
+    padding: 14px;
+    margin-bottom: 12px;
+    color: #333333;
+    background: #ffffff;
+    text-decoration: none;
+    transition: background 0.2s;
+}
+
+    .saved-review-card strong {
+        display: block;
+        font-size: 14px;
+        overflow-wrap: anywhere;
+        margin-bottom: 8px;
+    }
+
+    .saved-review-card p {
+        font-size: 12px;
+        margin-bottom: 5px;
+    }
+
+    .saved-review-card small {
+        font-size: 11px;
+        color: #666666;
+    }
+
+    .saved-review-card:hover {
+        background: #eeeeee;
+        color: #222222;
+    }
+
+    .saved-review-card.active-review {
+        background: #dddddd;
+        border-color: #777777;
+    }
+
+.review-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    justify-content: space-between;
+}
+
+.workspace-panel input.review-title-input {
+    font-size: 19px;
+    font-weight: 600;
+    color: #222222;
+    border: 1px solid #dddddd;
+    flex: 1;
+    min-width: 0;
+}
+
+.save-review-button {
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.review-information {
+    font-size: 13px;
+    margin-bottom: 5px;
+}
+
+.last-saved {
+    font-size: 12px;
+    color: #777777;
+}
+
+.description-section {
+    border: 1px solid #dddddd;
+    border-radius: 5px;
+    padding: 12px;
+    margin-bottom: 20px;
+}
+
+    .description-section summary {
+        cursor: pointer;
+        font-size: 13px;
+        margin-bottom: 10px;
+    }
+
+    .description-section label {
+        font-size: 13px;
+        margin-bottom: 5px;
+    }
+
+.review-status {
+    background: #eeeeee;
+    border: 1px solid #cccccc;
+    border-radius: 4px;
+    padding: 4px 8px;
+    font-size: 12px;
+}
+
+@media (max-width: 1200px) {
+    .review-header {
+        flex-wrap: wrap;
+    }
+}

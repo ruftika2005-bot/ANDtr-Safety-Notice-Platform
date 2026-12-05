@@ -102,17 +102,19 @@ namespace ANDtr_Safety_Notice_Platform.Controllers
                 .ToList();
 
             model.AvailableNotices = await notices
-                .Where(n => !selectedIds.Contains(n.Notice_ID))
+                .Where(n =>
+                    !selectedIds.Contains(n.Notice_ID))
                 .OrderByDescending(n => n.DatePublished)
                 .ToListAsync();
 
             return View(model);
         }
 
-        
+        // ==========================================
         // US7 - CREATE REVIEW AND SELECT NOTICES
-     
+        // ==========================================
 
+        // US7 - Create new review
         [HttpPost]
         public async Task<IActionResult> Create(
             string title,
@@ -120,7 +122,9 @@ namespace ANDtr_Safety_Notice_Platform.Controllers
         {
             if (string.IsNullOrWhiteSpace(title))
             {
-                TempData["Error"] = "Enter a review title.";
+                TempData["Error"] =
+                    "Enter a review title.";
+
                 return RedirectToAction(nameof(Index));
             }
 
@@ -170,7 +174,8 @@ namespace ANDtr_Safety_Notice_Platform.Controllers
                 .ToListAsync();
 
             var validIds = await _context.Notices
-                .Where(n => noticeIds.Contains(n.Notice_ID))
+                .Where(n =>
+                    noticeIds.Contains(n.Notice_ID))
                 .Select(n => n.Notice_ID)
                 .ToListAsync();
 
@@ -295,7 +300,11 @@ namespace ANDtr_Safety_Notice_Platform.Controllers
                     "Invalid priority level.";
 
                 return RedirectToAction(nameof(Index),
-                    new { id = item.Review_ID, organiseBy });
+                    new
+                    {
+                        id = item.Review_ID,
+                        organiseBy
+                    });
             }
 
             if (groupId.HasValue)
@@ -311,7 +320,11 @@ namespace ANDtr_Safety_Notice_Platform.Controllers
                         "Invalid review group.";
 
                     return RedirectToAction(nameof(Index),
-                        new { id = item.Review_ID, organiseBy });
+                        new
+                        {
+                            id = item.Review_ID,
+                            organiseBy
+                        });
                 }
             }
 
@@ -415,7 +428,11 @@ namespace ANDtr_Safety_Notice_Platform.Controllers
                     "A shared notice cannot be removed.";
 
                 return RedirectToAction(nameof(Index),
-                    new { id = reviewId, organiseBy });
+                    new
+                    {
+                        id = reviewId,
+                        organiseBy
+                    });
             }
 
             item.Review.Updated_At = DateTime.UtcNow;
@@ -428,7 +445,77 @@ namespace ANDtr_Safety_Notice_Platform.Controllers
                 "Notice removed from review.";
 
             return RedirectToAction(nameof(Index),
-                new { id = reviewId, organiseBy });
+                new
+                {
+                    id = reviewId,
+                    organiseBy
+                });
+        }
+
+        // ==========================================
+        // US9 - SAVE AND REOPEN REVIEWS
+        // ==========================================
+
+        // US9 - Save review
+        [HttpPost]
+        public async Task<IActionResult> SaveReview(
+            int reviewId,
+            string title,
+            string? description,
+            string organiseBy = "Groups")
+        {
+            var review = await OwnedReviews
+                .FirstOrDefaultAsync(r =>
+                    r.Review_ID == reviewId);
+
+            if (review == null)
+                return NotFound();
+
+            if (string.IsNullOrWhiteSpace(title))
+            {
+                TempData["Error"] =
+                    "Review title is required.";
+
+                return RedirectToAction(nameof(Index),
+                    new
+                    {
+                        id = reviewId,
+                        organiseBy
+                    });
+            }
+
+            review.Title = title.Trim();
+            review.Description = description ?? "";
+            review.Status = "Saved";
+            review.Updated_At = DateTime.UtcNow;
+
+            await _context.SaveChangesAsync();
+
+            TempData["Success"] =
+                "Review saved successfully.";
+
+            return RedirectToAction(nameof(Index),
+                new
+                {
+                    id = reviewId,
+                    organiseBy
+                });
+        }
+
+        // US9 - Reopen an existing review
+        [HttpGet]
+        public async Task<IActionResult> ReopenReview(
+            int id)
+        {
+            var review = await OwnedReviews
+                .FirstOrDefaultAsync(r =>
+                    r.Review_ID == id);
+
+            if (review == null)
+                return NotFound();
+
+            return RedirectToAction(nameof(Index),
+                new { id = review.Review_ID });
         }
     }
 }
