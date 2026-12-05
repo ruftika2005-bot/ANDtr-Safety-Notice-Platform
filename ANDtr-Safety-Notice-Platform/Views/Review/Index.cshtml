@@ -58,21 +58,227 @@
         {
             <h4>@review.Title</h4>
 
-            <p>@Model.SelectedNotices.Count notices</p>
+            <p>
+                @Model.SelectedNotices.Count notices |
+                @Model.Groups.Count groups
+            </p>
 
-            @* US8 organise controls go here *@
+            <!-- US8 ORGANISE CONTROLS -->
 
-            @foreach (var item in Model.SelectedNotices)
+            <div class="organise-bar">
+
+                <span>Organise by</span>
+
+                <a asp-action="Index"
+                   asp-route-id="@review.Review_ID"
+                   asp-route-organiseBy="Groups"
+                   class="btn @(Model.OrganiseBy == "Groups"
+                       ? "btn-dark" : "btn-outline-dark")">
+                    Groups
+                </a>
+
+                <a asp-action="Index"
+                   asp-route-id="@review.Review_ID"
+                   asp-route-organiseBy="Priority"
+                   class="btn @(Model.OrganiseBy == "Priority"
+                       ? "btn-dark" : "btn-outline-dark")">
+                    Priority
+                </a>
+
+            </div>
+
+            <!-- CREATE NEW GROUP -->
+
+            <form asp-action="CreateGroup" method="post">
+
+                <input type="hidden"
+                       name="reviewId"
+                       value="@review.Review_ID" />
+
+                <input type="text"
+                       name="groupName"
+                       placeholder="Enter group name"
+                       required />
+
+                <button type="submit">
+                    + New group
+                </button>
+
+            </form>
+
+            <!-- ORGANISE NOTICES -->
+            var organisedNotices =
+                            Model.OrganiseBy == "Priority"
+                            ? Model.SelectedNotices
+                                .OrderBy(n =>
+                                    n.Priority == "Critical" ? 0 :
+                                    n.Priority == "High" ? 1 :
+                                    n.Priority == "Medium" ? 2 : 3)
+                                .GroupBy(n => n.Priority)
+                                .ToList()
+                            : Model.SelectedNotices
+                                .GroupBy(n =>
+                                    n.ReviewGroup?.Group_Name
+                                    ?? "Ungrouped")
+                                .ToList();
+
+            var sectionNames =
+                Model.OrganiseBy == "Priority"
+                ? organisedNotices
+                    .Select(g => g.Key)
+                    .ToList()
+                : Model.Groups
+                    .Select(g => g.Group_Name)
+                    .Concat(new[] { "Ungrouped" })
+                    .Distinct()
+                    .ToList();
+
+            @foreach (var sectionName in sectionNames)
             {
-                <div class="notice-card">
-                    <strong>@item.Notice.Title</strong>
+                var currentGroup = Model.Groups
+                    .FirstOrDefault(g =>
+                        g.Group_Name == sectionName);
 
-                    <p>
-                        @item.Notice.EquipmentType |
-                        @item.Notice.Manufacturer
-                    </p>
+                <div class="review-group">
 
-                    <p>Priority: @item.Priority</p>
+                    <div class="group-header">
+
+                        <h5>@sectionName</h5>
+
+                        @if (Model.OrganiseBy == "Groups"
+                            && currentGroup != null)
+                        {
+                            <details>
+                                <summary>Rename</summary>
+
+                                <form asp-action="RenameGroup"
+                                      method="post">
+
+                                    <input type="hidden"
+                                           name="groupId"
+                                           value="@currentGroup.Group_ID" />
+
+                                    <input type="text"
+                                           name="groupName"
+                                           value="@currentGroup.Group_Name"
+                                           required />
+
+                                    <button type="submit">
+                                        Rename
+                                    </button>
+
+                                </form>
+                            </details>
+                        }
+
+                    </div>
+
+                    @{
+                        var items = Model.SelectedNotices
+                            .Where(n =>
+                                Model.OrganiseBy == "Priority"
+                                ? n.Priority == sectionName
+                                : (n.ReviewGroup?.Group_Name
+                                    ?? "Ungrouped") == sectionName)
+                            .ToList();
+                    }
+
+                    @if (items.Count == 0)
+                    {
+                        <p class="empty-group">
+                            No notices in this group.
+                        </p>
+                    }
+
+                    @foreach (var item in items)
+                    {
+                        <div class="notice-card">
+
+                            <strong>
+                                @item.Notice.Title
+                            </strong>
+
+                            <p>
+                                @item.Notice.EquipmentType |
+                                @item.Notice.Manufacturer
+                            </p>
+
+                            <form asp-action="UpdateNotice"
+                                  method="post">
+
+                                <input type="hidden"
+                                       name="reviewNoticeId"
+                                       value="@item.Review_Notice_ID" />
+
+                                <input type="hidden"
+                                       name="organiseBy"
+                                       value="@Model.OrganiseBy" />
+
+                                <label>Group</label>
+
+                                <select name="groupId">
+
+                                    <option value=""
+                                            selected="@(item.Group_ID == null)">
+                                        Ungrouped
+                                    </option>
+
+                                    @foreach (var g in Model.Groups)
+                                    {
+                                        <option value="@g.Group_ID"
+                                                selected="@(item.Group_ID == g.Group_ID)">
+                                            @g.Group_Name
+                                        </option>
+                                    }
+
+                                </select>
+
+                                <label>Priority</label>
+
+                                <select name="priority">
+
+                                    @foreach (var level in new[] {
+                                        "Low",
+                                        "Medium",
+                                        "High",
+                                        "Critical" })
+                                    {
+                                        <option value="@level"
+                                                selected="@(item.Priority == level)">
+                                            @level
+                                        </option>
+                                    }
+
+                                </select>
+
+                                <button type="submit">
+                                    Update
+                                </button>
+
+                            </form>
+
+                            <form asp-action="RemoveNotice"
+                                  method="post"
+                                  onsubmit="return confirm('Remove this notice from the review?');">
+
+                                <input type="hidden"
+                                       name="reviewNoticeId"
+                                       value="@item.Review_Notice_ID" />
+
+                                <input type="hidden"
+                                       name="organiseBy"
+                                       value="@Model.OrganiseBy" />
+
+                                <button type="submit"
+                                        class="remove-notice">
+                                    Remove
+                                </button>
+
+                            </form>
+
+                        </div>
+                    }
+
                 </div>
             }
         }
@@ -84,6 +290,7 @@
     </main>
 
     <!-- RIGHT PANEL -->
+
     <aside class="workspace-panel">
 
         <h4>Add notices to review</h4>
@@ -96,6 +303,10 @@
                        name="id"
                        value="@review.Review_ID" />
 
+                <input type="hidden"
+                       name="organiseBy"
+                       value="@Model.OrganiseBy" />
+
                 <input type="text"
                        name="keyword"
                        value="@Model.Keyword"
@@ -107,15 +318,21 @@
                        placeholder="Equipment type" />
 
                 <select name="severity">
+
                     <option value="">All severities</option>
+
                     @foreach (var level in new[] {
-                        "Low", "Medium", "High", "Critical" })
+                        "Low",
+                        "Medium",
+                        "High",
+                        "Critical" })
                     {
                         <option value="@level"
                                 selected="@(Model.Severity == level)">
                             @level
                         </option>
                     }
+
                 </select>
 
                 <button type="submit">Search</button>
@@ -128,6 +345,11 @@
                        name="reviewId"
                        value="@review.Review_ID" />
 
+                @if (Model.AvailableNotices.Count == 0)
+                {
+                    <p>No available notices found.</p>
+                }
+
                 @foreach (var notice in Model.AvailableNotices)
                 {
                     <div class="notice-card">
@@ -135,7 +357,8 @@
                         <label>
                             <input type="checkbox"
                                    name="noticeIds"
-                                   value="@notice.Notice_ID" />
+                                   value="@notice.Notice_ID"
+                                   onchange="updateSelectedCount()" />
 
                             @notice.Title
                         </label>
@@ -154,8 +377,9 @@
                     </div>
                 }
 
-                <button type="submit">
-                    Add selected to review
+                <button type="submit"
+                        id="addSelectedButton">
+                    Add selected (0) to review
                 </button>
 
             </form>
@@ -164,3 +388,21 @@
     </aside>
 
 </div>
+
+<script>
+    function updateSelectedCount() {
+
+        const count = document.querySelectorAll(
+            'input[name="noticeIds"]:checked'
+        ).length;
+
+        const button = document.getElementById(
+            'addSelectedButton'
+        );
+
+        if (button) {
+            button.textContent =
+                'Add selected (' + count + ') to review';
+        }
+    }
+</script>
