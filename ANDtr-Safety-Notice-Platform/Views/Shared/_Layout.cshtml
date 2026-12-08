@@ -26,7 +26,16 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
                         </li>
-                        @if (User.IsInRole("Employee"))
+                        @if (User.Identity?.IsAuthenticated == true
+     && User.IsInRole("Employee")
+     && !string.Equals(
+         ViewContext.RouteData.Values["controller"]?.ToString(),
+         "Home",
+         StringComparison.OrdinalIgnoreCase)
+     && !string.Equals(
+         ViewContext.RouteData.Values["controller"]?.ToString(),
+         "Customer",
+         StringComparison.OrdinalIgnoreCase))
                         {
                             <li class="nav-item">
                                 <a class="nav-link text-dark"
