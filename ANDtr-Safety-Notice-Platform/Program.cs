@@ -2,11 +2,13 @@ using Microsoft.EntityFrameworkCore;
 using ANDtr_Safety_Notice_Platform.Data;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
+using ANDtr_Safety_Notice_Platform.Services.FDA;
 var builder = WebApplication.CreateBuilder(args);
 
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+
 builder.Services
     .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
@@ -27,7 +29,9 @@ builder.Services.AddAuthorization();
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(
         builder.Configuration.GetConnectionString("DefaultConnection")));
+
 var app = builder.Build();
+
 // Initialize database seed data
 using (var scope = app.Services.CreateScope())
 {
@@ -36,6 +40,20 @@ using (var scope = app.Services.CreateScope())
 
     await SeedData.InitializeAsync(context);
 }
+
+// Import FDA records
+using (var scope = app.Services.CreateScope())
+{
+    var fdaImportService = scope.ServiceProvider
+        .GetRequiredService<FDAImportService>();
+
+    int importedCount = await fdaImportService.ImportAsync();
+
+    Console.WriteLine(
+        $"FDA import completed. {importedCount} records imported.");
+}
+
+
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())

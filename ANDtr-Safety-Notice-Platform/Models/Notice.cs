@@ -53,6 +53,22 @@ namespace ANDtr_Safety_Notice_Platform.Models
 
         public DateTime DatePublished { get; set; } = DateTime.Now;
 
+        // Additional FDA dataset properties
+
+        public string ProductCode { get; set; } = string.Empty;
+
+        public string ProductCodeName { get; set; } = string.Empty;
+
+        public string RegulationNumber { get; set; } = string.Empty;
+
+        public string RecallClass { get; set; } = string.Empty;
+
+        public DateTime? ClassificationDate { get; set; }
+
+        public DateTime? TerminationDate { get; set; }
+
+        public string FEINumber { get; set; } = string.Empty;
+
         // Compatibility alias for Member 1 (NoticeDate)
         [NotMapped]
         public DateTime NoticeDate
@@ -63,4 +79,5 @@ namespace ANDtr_Safety_Notice_Platform.Models
 
         
     }
-}
+    
+    }

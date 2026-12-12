@@ -153,6 +153,9 @@ namespace ANDtr_Safety_Notice_Platform.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Notice_ID"));
 
+                    b.Property<DateTime?>("ClassificationDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<DateTime>("DatePublished")
                         .HasColumnType("datetime2");
 
@@ -166,6 +169,10 @@ namespace ANDtr_Safety_Notice_Platform.Migrations
 
                     b.Property<int?>("EquipmentType_ID")
                         .HasColumnType("int");
+
+                    b.Property<string>("FEINumber")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("HazardRisk")
                         .IsRequired()
@@ -186,7 +193,23 @@ namespace ANDtr_Safety_Notice_Platform.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("ProductCode")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ProductCodeName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("RecallClass")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("RecommendedAction")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("RegulationNumber")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
@@ -205,6 +228,9 @@ namespace ANDtr_Safety_Notice_Platform.Migrations
                     b.Property<string>("Summary")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("TerminationDate")
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("Title")
                         .IsRequired()
@@ -226,12 +252,17 @@ namespace ANDtr_Safety_Notice_Platform.Migrations
                             Description = "",
                             EquipmentType = "Infusion Pump",
                             EquipmentType_ID = 1,
+                            FEINumber = "",
                             HazardRisk = "",
                             Manufacturer = "MediCorp",
                             Manufacturer_ID = 1,
                             Model = "",
                             Notice_Reference = "",
+                            ProductCode = "",
+                            ProductCodeName = "",
+                            RecallClass = "",
                             RecommendedAction = "",
+                            RegulationNumber = "",
                             Serial_Numbers = "",
                             Severity = "High",
                             SourceUrl = "",
@@ -245,12 +276,17 @@ namespace ANDtr_Safety_Notice_Platform.Migrations
                             Description = "",
                             EquipmentType = "Ventilator",
                             EquipmentType_ID = 2,
+                            FEINumber = "",
                             HazardRisk = "",
                             Manufacturer = "BreathTech",
                             Manufacturer_ID = 2,
                             Model = "",
                             Notice_Reference = "",
+                            ProductCode = "",
+                            ProductCodeName = "",
+                            RecallClass = "",
                             RecommendedAction = "",
+                            RegulationNumber = "",
                             Serial_Numbers = "",
                             Severity = "Medium",
                             SourceUrl = "",
@@ -264,12 +300,17 @@ namespace ANDtr_Safety_Notice_Platform.Migrations
                             Description = "",
                             EquipmentType = "Defibrillator",
                             EquipmentType_ID = 3,
+                            FEINumber = "",
                             HazardRisk = "",
                             Manufacturer = "CardioSafe",
                             Manufacturer_ID = 3,
                             Model = "",
                             Notice_Reference = "",
+                            ProductCode = "",
+                            ProductCodeName = "",
+                            RecallClass = "",
                             RecommendedAction = "",
+                            RegulationNumber = "",
                             Serial_Numbers = "",
                             Severity = "High",
                             SourceUrl = "",
