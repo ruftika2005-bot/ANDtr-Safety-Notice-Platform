@@ -60,7 +60,7 @@ namespace ANDtr_Safety_Notice_Platform.Migrations
 
                     b.HasIndex("User_ID");
 
-                    b.ToTable("Comments");
+                    b.ToTable("Comments", (string)null);
                 });
 
             modelBuilder.Entity("ANDtr_Safety_Notice_Platform.Models.EquipmentType", b =>
@@ -81,7 +81,7 @@ namespace ANDtr_Safety_Notice_Platform.Migrations
 
                     b.HasKey("EquipmentType_ID");
 
-                    b.ToTable("EquipmentTypes");
+                    b.ToTable("EquipmentTypes", (string)null);
 
                     b.HasData(
                         new
@@ -122,7 +122,7 @@ namespace ANDtr_Safety_Notice_Platform.Migrations
 
                     b.HasKey("Manufacturer_ID");
 
-                    b.ToTable("Manufacturers");
+                    b.ToTable("Manufacturers", (string)null);
 
                     b.HasData(
                         new
@@ -242,7 +242,7 @@ namespace ANDtr_Safety_Notice_Platform.Migrations
 
                     b.HasIndex("Manufacturer_ID");
 
-                    b.ToTable("Notices");
+                    b.ToTable("Notices", (string)null);
 
                     b.HasData(
                         new
@@ -352,7 +352,7 @@ namespace ANDtr_Safety_Notice_Platform.Migrations
 
                     b.HasIndex("Employee_ID");
 
-                    b.ToTable("Reviews");
+                    b.ToTable("Reviews", (string)null);
                 });
 
             modelBuilder.Entity("ANDtr_Safety_Notice_Platform.Models.ReviewGroup", b =>
@@ -377,7 +377,7 @@ namespace ANDtr_Safety_Notice_Platform.Migrations
 
                     b.HasIndex("Review_ID");
 
-                    b.ToTable("ReviewGroups");
+                    b.ToTable("ReviewGroups", (string)null);
                 });
 
             modelBuilder.Entity("ANDtr_Safety_Notice_Platform.Models.ReviewNotice", b =>
@@ -426,7 +426,7 @@ namespace ANDtr_Safety_Notice_Platform.Migrations
 
                     b.HasIndex("Review_ID");
 
-                    b.ToTable("ReviewNotices");
+                    b.ToTable("ReviewNotices", (string)null);
                 });
 
             modelBuilder.Entity("ANDtr_Safety_Notice_Platform.Models.SearchSynonym", b =>
@@ -447,7 +447,7 @@ namespace ANDtr_Safety_Notice_Platform.Migrations
 
                     b.HasKey("Synonym_ID");
 
-                    b.ToTable("SearchSynonyms");
+                    b.ToTable("SearchSynonyms", (string)null);
                 });
 
             modelBuilder.Entity("ANDtr_Safety_Notice_Platform.Models.SharedFinding", b =>
@@ -486,7 +486,7 @@ namespace ANDtr_Safety_Notice_Platform.Migrations
 
                     b.HasIndex("Shared_By_User_ID");
 
-                    b.ToTable("SharedFindings");
+                    b.ToTable("SharedFindings", (string)null);
                 });
 
             modelBuilder.Entity("ANDtr_Safety_Notice_Platform.Models.SharedNotice", b =>
@@ -501,7 +501,7 @@ namespace ANDtr_Safety_Notice_Platform.Migrations
 
                     b.HasIndex("Review_Notice_ID");
 
-                    b.ToTable("SharedNotices");
+                    b.ToTable("SharedNotices", (string)null);
                 });
 
             modelBuilder.Entity("ANDtr_Safety_Notice_Platform.Models.User", b =>
@@ -545,7 +545,7 @@ namespace ANDtr_Safety_Notice_Platform.Migrations
                     b.HasIndex("Email")
                         .IsUnique();
 
-                    b.ToTable("Users");
+                    b.ToTable("Users", (string)null);
                 });
 
             modelBuilder.Entity("ANDtr_Safety_Notice_Platform.Models.Comment", b =>
@@ -668,6 +668,9 @@ namespace ANDtr_Safety_Notice_Platform.Migrations
 
             modelBuilder.Entity("ANDtr_Safety_Notice_Platform.Models.SharedNotice", b =>
                 {
+                    b.Property<bool>("Include_Employee_Note")
+    .HasColumnType("bit");
+
                     b.HasOne("ANDtr_Safety_Notice_Platform.Models.ReviewNotice", "ReviewNotice")
                         .WithMany()
                         .HasForeignKey("Review_Notice_ID")

@@ -143,6 +143,19 @@
 
                     <!-- Employee Comments -->
                     <section class="comments-section">
+                        <!-- Employee Note -->
+                        @if (!string.IsNullOrWhiteSpace(notice.EmployeeNote))
+                        {
+                            <section class="comments-section">
+                                <h2>Employee Note</h2>
+
+                                <article class="comment-card employee-comment">
+                                    <p>@notice.EmployeeNote</p>
+                                </article>
+                            </section>
+                        }
+
+                        <!-- Employee Comments -->
 
                         <h2>Shared Employee Comments</h2>
 
