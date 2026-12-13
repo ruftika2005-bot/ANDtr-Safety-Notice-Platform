@@ -54,7 +54,10 @@ namespace ANDtr_Safety_Notice_Platform.Controllers
                     Date = notice.DatePublished,
                     Severity = notice.Severity,
                     DeviceType = notice.EquipmentType,
-                    Summary = notice.Summary
+                    Summary = notice.Summary,
+                    EmployeeNote = shared.Include_Employee_Note
+                         ? shared.ReviewNotice.Employee_Note
+                         : null
                 });
             }
 

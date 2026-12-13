@@ -14,9 +14,11 @@ namespace ANDtr_Safety_Notice_Platform.Models
         public string Severity { get; set; } = string.Empty;
         public string DeviceType { get; set; } = string.Empty;
         public string Summary { get; set; } = string.Empty;
+        public string? EmployeeNote { get; set; }
 
         public List<EmployeeCommentViewModel> EmployeeComments { get; set; } = new();
         public List<CustomerCommentViewModel> CustomerComments { get; set; } = new();
+        
     }
 
     public class EmployeeCommentViewModel

@@ -1,0 +1,156 @@
+﻿
+@using ANDtr_Safety_Notice_Platform.Models
+@model List<ReviewNotice>
+
+@{
+    ViewData["Title"] = "Share Notices";
+    var review = ViewBag.Review as Review;
+    var customers = ViewBag.Customers as List<User> ?? new List<User>();
+}
+
+<div class="container mt-4">
+
+    <h2>Share Review with Customer</h2>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success mt-3" role="alert">
+            <strong>Success!</strong> @TempData["Success"]
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger mt-3" role="alert">
+            <strong>Error!</strong> @TempData["Error"]
+        </div>
+    }
+
+    @if (review != null)
+    {
+        <div class="card p-3 mb-4">
+            <h4>@review.Title</h4>
+            <p>@review.Description</p>
+            <p><strong>Selected Notices:</strong> @Model.Count</p>
+        </div>
+    }
+
+    <form asp-controller="EmployeeSharing"
+          asp-action="Share"
+          method="post">
+
+        @Html.AntiForgeryToken()
+
+        <input type="hidden"
+               name="reviewId"
+               value="@review?.Review_ID" />
+
+        <div class="mb-4">
+            <label class="form-label">
+                <strong>Select Customer</strong>
+            </label>
+
+            <select name="customerId"
+                    class="form-select"
+                    required>
+
+                <option value="">-- Select Customer --</option>
+
+                @foreach (var customer in customers)
+                {
+                    <option value="@customer.User_ID">
+                        @customer.FullName (@customer.Email)
+                    </option>
+                }
+
+            </select>
+        </div>
+
+        <h4>Select Notices to Share</h4>
+
+        @if (!Model.Any())
+        {
+            <div class="alert alert-info">
+                No notices have been added to this review.
+            </div>
+        }
+        else
+        {
+            @foreach (var item in Model)
+            {
+                <div class="card p-3 mb-3">
+
+                    <div class="form-check">
+                        <input class="form-check-input"
+                               type="checkbox"
+                               name="reviewNoticeIds"
+                               value="@item.Review_Notice_ID"
+                               id="notice-@item.Review_Notice_ID" />
+
+                        <label class="form-check-label"
+                               for="notice-@item.Review_Notice_ID">
+
+                            <strong>@item.Notice.Title</strong>
+
+                        </label>
+                    </div>
+
+                    <p class="mb-1">
+                        Manufacturer: @item.Notice.Manufacturer
+                    </p>
+
+                    <p class="mb-1">
+                        Equipment: @item.Notice.EquipmentType
+                    </p>
+
+                    <p class="mb-1">
+                        Severity: @item.Notice.Severity
+                    </p>
+
+                    <p class="mb-0">
+                        @item.Notice.Summary
+                    </p>
+                    <div class="form-check mt-2">
+                        <input class="form-check-input"
+                               type="checkbox"
+                               name="includeEmployeeNoteIds"
+                               value="@item.Review_Notice_ID"
+                               id="include-note-@item.Review_Notice_ID" />
+
+                        <label class="form-check-label"
+                               for="include-note-@item.Review_Notice_ID">
+                            Include Employee Note
+                        </label>
+                    </div>
+
+                    @if (!string.IsNullOrWhiteSpace(item.Employee_Note))
+                    {
+                        <p class="text-muted small mt-1">
+                            Employee Note: @item.Employee_Note
+                        </p>
+                    }
+
+                </div>
+            }
+        }
+
+        <button type="submit"
+                class="btn btn-primary"
+            @(Model.Any() ? "" : "disabled")>
+
+            Share Selected Notices
+
+        </button>
+
+        <a asp-controller="Review"
+           asp-action="Index"
+           asp-route-id="@review?.Review_ID"
+           class="btn btn-secondary">
+
+            Cancel
+
+        </a>
+
+    </form>
+
+</div>

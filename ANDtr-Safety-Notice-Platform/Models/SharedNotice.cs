@@ -11,6 +11,9 @@ namespace ANDtr_Safety_Notice_Platform.Models
 
         public int Review_Notice_ID { get; set; }
 
+        // US11 - Controls whether employee notes are shared
+        public bool Include_Employee_Note { get; set; } = false;
+
         // Navigation properties
         [ForeignKey(nameof(Shared_Finding_ID))]
         public SharedFinding SharedFinding { get; set; } = null!;
