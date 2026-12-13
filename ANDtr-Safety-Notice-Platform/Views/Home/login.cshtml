@@ -10,6 +10,20 @@
 
         <h2>@ViewBag.Role Login</h2>
 
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <p style="color: green; font-size: 14px;">
+                @TempData["SuccessMessage"]
+            </p>
+        }
+
+        @if (ViewBag.ErrorMessage != null)
+        {
+            <p class="password-mismatch" role="alert">
+                @ViewBag.ErrorMessage
+            </p>
+        }
+
         <p class="form-description">
             Please enter your details to access the platform.
         </p>
@@ -18,16 +32,17 @@
               asp-action="LoginSubmit"
               method="post">
 
+            @Html.AntiForgeryToken()
             <input type="hidden"
                    name="role"
                    value="@ViewBag.Role" />
 
-            <label for="email">Email or Username</label>
+            <label for="email">Email Address</label>
 
             <input type="text"
                    id="email"
                    name="email"
-                   placeholder="Enter your email or username"
+                   placeholder="Enter your Email Address"
                    required />
 
             <label for="password">Password</label>
@@ -47,6 +62,15 @@
             </button>
 
         </form>
+        @if (ViewBag.Role == "Customer")
+        {
+            <p class="signup-link">
+                Don't have an account?
+                <a asp-controller="Home" asp-action="SignUp">
+                    Sign Up
+                </a>
+            </p>
+        }
 
         <a asp-controller="Home"
            asp-action="Index"

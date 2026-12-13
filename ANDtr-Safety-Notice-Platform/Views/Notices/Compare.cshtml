@@ -1,0 +1,295 @@
+﻿@using ANDtr_Safety_Notice_Platform.Models
+@using System.Collections.Generic
+
+@{
+    ViewData["Title"] = "Compare Notices";
+
+    var notices = ViewBag.AllNotices as List<Notice>
+        ?? new List<Notice>();
+
+    var firstNotice = ViewBag.FirstNotice as Notice;
+    var secondNotice = ViewBag.SecondNotice as Notice;
+
+    int? firstId = ViewBag.FirstNoticeId;
+    int? secondId = ViewBag.SecondNoticeId;
+}
+
+<style>
+    .compare-container {
+        max-width: 1200px;
+        margin: 30px auto;
+    }
+
+    .compare-heading {
+        color: #17365d;
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
+
+    .selection-panel {
+        background-color: #f5f7fa;
+        border: 1px solid #dce3eb;
+        border-radius: 10px;
+        padding: 25px;
+        margin: 25px 0;
+    }
+
+    .comparison-table {
+        width: 100%;
+        table-layout: fixed;
+        border-collapse: collapse;
+    }
+
+    .comparison-table th,
+    .comparison-table td {
+        border: 1px solid #dce3eb;
+        padding: 15px;
+        vertical-align: top;
+        overflow-wrap: anywhere;
+        white-space: pre-line;
+    }
+
+    .comparison-table thead th {
+        background-color: #17365d;
+        color: white;
+    }
+
+    .comparison-table tbody th {
+        background-color: #f0f4f8;
+        color: #17365d;
+    }
+
+    .risk-row td {
+        background-color: #fff3cd;
+    }
+
+    .action-row td {
+        background-color: #e8f4ea;
+    }
+</style>
+
+<div class="container compare-container">
+
+    <h2 class="compare-heading">
+        Compare Medical Device Safety Notices
+    </h2>
+
+    <p class="text-muted">
+        Select two different medical device safety notices
+        to compare their severity, hazards and recommended actions.
+    </p>
+
+    <div class="selection-panel">
+
+        <form method="get"
+              asp-controller="Notices"
+              asp-action="Compare">
+
+            <div class="row">
+
+                <div class="col-md-6 mb-3">
+
+                    <label for="firstNoticeId"
+                           class="form-label fw-bold">
+                        First Notice
+                    </label>
+
+                    <select name="firstNoticeId"
+                            id="firstNoticeId"
+                            class="form-select"
+                            required>
+
+                        <option value="">
+                            -- Select First Notice --
+                        </option>
+
+                        @foreach (var notice in notices)
+                        {
+                            <option value="@notice.Notice_ID"
+                                    selected="@(firstId == notice.Notice_ID)">
+                                @notice.Title
+                            </option>
+                        }
+
+                    </select>
+
+                </div>
+
+                <div class="col-md-6 mb-3">
+
+                    <label for="secondNoticeId"
+                           class="form-label fw-bold">
+                        Second Notice
+                    </label>
+
+                    <select name="secondNoticeId"
+                            id="secondNoticeId"
+                            class="form-select"
+                            required>
+
+                        <option value="">
+                            -- Select Second Notice --
+                        </option>
+
+                        @foreach (var notice in notices)
+                        {
+                            <option value="@notice.Notice_ID"
+                                    selected="@(secondId == notice.Notice_ID)">
+                                @notice.Title
+                            </option>
+                        }
+
+                    </select>
+
+                </div>
+
+            </div>
+
+            <button type="submit"
+                    class="btn btn-primary">
+                Compare Notices
+            </button>
+
+            <a asp-controller="Notices"
+               asp-action="Compare"
+               class="btn btn-outline-secondary">
+                Reset
+            </a>
+
+            <a asp-controller="Notices"
+               asp-action="Index"
+               class="btn btn-secondary">
+                Back to Notices
+            </a>
+
+        </form>
+
+    </div>
+
+    @if (ViewBag.ErrorMessage != null)
+    {
+        <div class="alert alert-danger" role="alert">
+            @ViewBag.ErrorMessage
+        </div>
+    }
+
+    @if (firstNotice != null && secondNotice != null)
+    {
+        <h4 class="mb-3">
+            Side-by-Side Comparison
+        </h4>
+
+        <div class="table-responsive">
+
+            <table class="comparison-table">
+
+                <thead>
+                    <tr>
+                        <th style="width: 22%;">
+                            Property
+                        </th>
+
+                        <th style="width: 39%;">
+                            Notice 1
+                        </th>
+
+                        <th style="width: 39%;">
+                            Notice 2
+                        </th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr>
+                        <th>Title</th>
+                        <td>@firstNotice.Title</td>
+                        <td>@secondNotice.Title</td>
+                    </tr>
+
+                    <tr>
+                        <th>Manufacturer</th>
+                        <td>@firstNotice.Manufacturer</td>
+                        <td>@secondNotice.Manufacturer</td>
+                    </tr>
+
+                    <tr>
+                        <th>Equipment Type</th>
+                        <td>@firstNotice.EquipmentType</td>
+                        <td>@secondNotice.EquipmentType</td>
+                    </tr>
+
+                    <tr>
+                        <th>Model</th>
+                        <td>@firstNotice.Model</td>
+                        <td>@secondNotice.Model</td>
+                    </tr>
+
+                    <tr>
+                        <th>Published Date</th>
+
+                        <td>
+                            @firstNotice.DatePublished.ToString("dd MMM yyyy")
+                        </td>
+
+                        <td>
+                            @secondNotice.DatePublished.ToString("dd MMM yyyy")
+                        </td>
+                    </tr>
+
+                    <tr class="risk-row">
+                        <th>Severity</th>
+
+                        <td>
+                            <strong>@firstNotice.Severity</strong>
+                        </td>
+
+                        <td>
+                            <strong>@secondNotice.Severity</strong>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <th>Summary</th>
+                        <td>@firstNotice.Summary</td>
+                        <td>@secondNotice.Summary</td>
+                    </tr>
+
+                    <tr>
+                        <th>Description</th>
+                        <td>@firstNotice.Description</td>
+                        <td>@secondNotice.Description</td>
+                    </tr>
+
+                    <tr class="risk-row">
+                        <th>Hazard / Risk</th>
+                        <td>@firstNotice.HazardRisk</td>
+                        <td>@secondNotice.HazardRisk</td>
+                    </tr>
+
+                    <tr class="action-row">
+                        <th>Recommended Action</th>
+                        <td>@firstNotice.RecommendedAction</td>
+                        <td>@secondNotice.RecommendedAction</td>
+                    </tr>
+
+                    <tr>
+                        <th>Serial Numbers</th>
+                        <td>@firstNotice.Serial_Numbers</td>
+                        <td>@secondNotice.Serial_Numbers</td>
+                    </tr>
+
+                    <tr>
+                        <th>Notice Reference</th>
+                        <td>@firstNotice.Notice_Reference</td>
+                        <td>@secondNotice.Notice_Reference</td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+    }
+
+</div>
