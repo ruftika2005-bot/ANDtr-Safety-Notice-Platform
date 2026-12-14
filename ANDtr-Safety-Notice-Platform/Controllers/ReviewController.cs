@@ -33,7 +33,8 @@ namespace ANDtr_Safety_Notice_Platform.Controllers
             string? keyword,
             string? equipment,
             string? severity,
-            string organiseBy = "Groups")
+            string organiseBy = "Groups",
+            int page = 1)
         {
             var savedReviews = await OwnedReviews
                 .OrderByDescending(r => r.Updated_At)
@@ -77,6 +78,7 @@ namespace ANDtr_Safety_Notice_Platform.Controllers
 
             var notices = _context.Notices.AsQueryable();
 
+            // Search notices
             if (!string.IsNullOrWhiteSpace(keyword))
             {
                 notices = notices.Where(n =>
@@ -85,12 +87,14 @@ namespace ANDtr_Safety_Notice_Platform.Controllers
                     n.Manufacturer.Contains(keyword));
             }
 
+            // Filter by equipment type
             if (!string.IsNullOrWhiteSpace(equipment))
             {
                 notices = notices.Where(n =>
                     n.EquipmentType == equipment);
             }
 
+            // Filter by severity
             if (!string.IsNullOrWhiteSpace(severity))
             {
                 notices = notices.Where(n =>
@@ -101,10 +105,36 @@ namespace ANDtr_Safety_Notice_Platform.Controllers
                 .Select(n => n.Notice_ID)
                 .ToList();
 
-            model.AvailableNotices = await notices
+            // ==========================================
+            // US7 - AVAILABLE NOTICES PAGINATION
+            // ==========================================
+
+            var availableQuery = notices
                 .Where(n =>
-                    !selectedIds.Contains(n.Notice_ID))
+                    !selectedIds.Contains(n.Notice_ID));
+
+            int pageSize = 5;
+
+            model.TotalNotices =
+                await availableQuery.CountAsync();
+
+            model.PageSize = pageSize;
+
+            model.TotalPages = (int)Math.Ceiling(
+                model.TotalNotices / (double)pageSize);
+
+            page = Math.Clamp(
+                page,
+                1,
+                Math.Max(1, model.TotalPages));
+
+            model.CurrentPage = page;
+
+            model.AvailableNotices = await availableQuery
                 .OrderByDescending(n => n.DatePublished)
+                .ThenBy(n => n.Notice_ID)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
                 .ToListAsync();
 
             return View(model);
