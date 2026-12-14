@@ -112,7 +112,8 @@ namespace ANDtr_Safety_Notice_Platform.Controllers
                         .Select(c => new CustomerCommentViewModel
                         {
                             Text = c.Text,
-                            CreatedAt = c.Created_At
+                            CreatedAt = c.Created_At,
+                            EmployeeReply = c.Employee_Reply
                         })
                         .ToListAsync();
             }

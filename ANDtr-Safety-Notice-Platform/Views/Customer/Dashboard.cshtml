@@ -258,7 +258,26 @@
 
                                     <p>@comment.Text</p>
 
+                                    @if (!string.IsNullOrWhiteSpace(comment.EmployeeReply))
+                                    {
+                                        <div style="background-color: #eaf7f7;
+                                            border-left: 4px solid #0f766e;
+                                            padding: 15px;
+                                            margin-top: 15px;
+                                            border-radius: 5px;">
+
+                                            <strong>Employee Reply</strong>
+
+                                            <p style="margin-top: 8px; margin-bottom: 0;">
+                                                @comment.EmployeeReply
+                                            </p>
+
+                                        </div>
+                                    }
+
                                 </article>
+
+
                             }
                         }
                         else
