@@ -47,6 +47,22 @@
                             </li>
                         }
                     </ul>
+                    @if (User.Identity?.IsAuthenticated == true &&
+                          User.IsInRole("Employee"))
+                    {
+                        <form asp-controller="Home"
+                              asp-action="Logout"
+                              method="post"
+                              class="d-flex ms-auto">
+
+                            <button type="submit"
+                                    class="btn btn-outline-danger">
+                                Log out
+                            </button>
+
+                        </form>
+                    }
+
                 </div>
             </div>
         </nav>
