@@ -20,32 +20,53 @@
                 </button>
                 <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
                     <ul class="navbar-nav flex-grow-1">
+
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                            <a class="nav-link text-dark"
+                               asp-area=""
+                               asp-controller="Home"
+                               asp-action="Index">
+                                Home
+                            </a>
                         </li>
+
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+                            <a class="nav-link text-dark"
+                               asp-area=""
+                               asp-controller="Home"
+                               asp-action="Privacy">
+                                Privacy
+                            </a>
                         </li>
+
                         @if (User.Identity?.IsAuthenticated == true
-     && User.IsInRole("Employee")
-     && !string.Equals(
-         ViewContext.RouteData.Values["controller"]?.ToString(),
-         "Home",
-         StringComparison.OrdinalIgnoreCase)
-     && !string.Equals(
-         ViewContext.RouteData.Values["controller"]?.ToString(),
-         "Customer",
-         StringComparison.OrdinalIgnoreCase))
+                            && User.IsInRole("Employee")
+                            && !string.Equals(
+                                ViewContext.RouteData.Values["controller"]?.ToString(),
+                                "Home",
+                                StringComparison.OrdinalIgnoreCase)
+                            && !string.Equals(
+                                ViewContext.RouteData.Values["controller"]?.ToString(),
+                                "Customer",
+                                StringComparison.OrdinalIgnoreCase))
                         {
                             <li class="nav-item">
                                 <a class="nav-link text-dark"
-                                   asp-area=""
                                    asp-controller="Review"
                                    asp-action="Index">
                                     Review Workspace
                                 </a>
                             </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link text-dark"
+                                   asp-controller="SmartSearch"
+                                   asp-action="Index">
+                                    Smart Search
+                                </a>
+                            </li>
                         }
+
                     </ul>
                 </div>
             </div>

@@ -1,0 +1,99 @@
+{
+  "Notices": [
+    {
+      "NoticeId": 1,
+      "Title": "Pacemaker Lead Recall",
+      "Manufacturer": "CardioSafe",
+      "EquipmentType": "Pacemaker",
+      "Summary": "Potential lead fracture may interrupt pacing",
+      "Description": "A batch of pacemaker leads may fracture during normal use.",
+      "Severity": "High",
+      "DatePublished": "2026-02-12T00:00:00"
+    },
+    {
+      "NoticeId": 2,
+      "Title": "Cardiac Pacemaker Safety Notice",
+      "Manufacturer": "MediCore Devices",
+      "EquipmentType": "Pacemaker",
+      "Summary": "Software setting may reset after restart",
+      "Description": "Some devices may revert to a default pacing setting after restart.",
+      "Severity": "Medium",
+      "DatePublished": "2026-03-04T00:00:00"
+    },
+    {
+      "NoticeId": 3,
+      "Title": "Implantable Device Battery Alert",
+      "Manufacturer": "VitalTech",
+      "EquipmentType": "Implantable cardiac device",
+      "Summary": "Battery depletion may occur earlier than expected",
+      "Description": "A limited production batch may show accelerated battery depletion.",
+      "Severity": "Critical",
+      "DatePublished": "2026-04-18T00:00:00"
+    },
+    {
+      "NoticeId": 4,
+      "Title": "Infusion Pump Flow Rate Notice",
+      "Manufacturer": "MediCorp",
+      "EquipmentType": "Infusion Pump",
+      "Summary": "Incorrect flow rate may occur under a specific configuration",
+      "Description": "The pump may deliver fluid outside the programmed rate.",
+      "Severity": "High",
+      "DatePublished": "2026-05-09T00:00:00"
+    },
+    {
+      "NoticeId": 5,
+      "Title": "Ventilator Software Update",
+      "Manufacturer": "BreathTech",
+      "EquipmentType": "Ventilator",
+      "Summary": "Firmware update addresses an alarm issue",
+      "Description": "An alarm may be delayed in a limited operating mode.",
+      "Severity": "Medium",
+      "DatePublished": "2026-06-02T00:00:00"
+    }
+  ],
+  "Synonyms": [
+    {
+      "SynonymId": 1,
+      "Term": "pacemaker",
+      "SimilarTerms": [
+        "cardiac pacemaker",
+        "heart pacer",
+        "pacing device"
+      ]
+    },
+    {
+      "SynonymId": 2,
+      "Term": "battery",
+      "SimilarTerms": [
+        "power cell",
+        "battery depletion",
+        "battery life"
+      ]
+    },
+    {
+      "SynonymId": 3,
+      "Term": "infusion pump",
+      "SimilarTerms": [
+        "drug pump",
+        "fluid pump"
+      ]
+    },
+    {
+      "SynonymId": 4,
+      "Term": "ventilator",
+      "SimilarTerms": [
+        "breathing machine",
+        "respirator"
+      ]
+    },
+    {
+      "SynonymId": 5,
+      "Term": "recall",
+      "SimilarTerms": [
+        "safety alert",
+        "withdrawal",
+        "product correction"
+      ]
+    }
+  ]
+}
