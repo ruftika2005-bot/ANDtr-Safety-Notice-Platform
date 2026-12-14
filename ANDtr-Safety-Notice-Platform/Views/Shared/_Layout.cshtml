@@ -45,6 +45,14 @@
                                     Review Workspace
                                 </a>
                             </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark"
+                                   asp-area=""
+                                   asp-controller="EmployeeComments"
+                                   asp-action="Index">
+                                    Customer Comments
+                                </a>
+                            </li>
                         }
                     </ul>
                     @if (User.Identity?.IsAuthenticated == true &&
