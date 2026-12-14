@@ -203,6 +203,20 @@
 
             </a>
 
+            <a asp-controller="EmployeeSharing"
+               asp-action="Index"
+               asp-route-reviewId="@review.Review_ID"
+               class="btn btn-primary mt-2 mb-3">
+                Share with Customer
+            </a>
+
+            <a asp-controller="ReviewReport"
+               asp-action="Generate"
+               asp-route-id="@review.Review_ID"
+               class="btn btn-success mt-2 mb-3">
+                Generate Report
+            </a>
+
 
             <!-- US8 - ORGANISE CONTROLS -->
 

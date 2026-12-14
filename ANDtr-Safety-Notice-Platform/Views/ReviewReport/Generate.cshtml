@@ -110,10 +110,16 @@
 
         <div class="report-actions">
 
-            <button onclick="window.print()" class="btn btn-primary">
-                Download / Print PDF
-            </button>
+            <a asp-controller="ReviewReport"
+               asp-action="DownloadPdf"
+               asp-route-id="@Model.Review.Review_ID"
+               class="btn btn-primary">
+                Download PDF
+            </a>
 
+            <button onclick="window.print()" class="btn btn-secondary">
+                Print Report
+            </button>
             <a href="@Url.Action("Index", "Review", new { id = Model.Review.Review_ID })"
                class="btn btn-secondary">
                 Back to Review
