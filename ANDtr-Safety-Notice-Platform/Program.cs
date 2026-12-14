@@ -3,6 +3,7 @@ using ANDtr_Safety_Notice_Platform.Data;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using ANDtr_Safety_Notice_Platform.Services.FDA;
+QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
 var builder = WebApplication.CreateBuilder(args);
 
 
