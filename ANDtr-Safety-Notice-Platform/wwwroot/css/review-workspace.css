@@ -1,0 +1,348 @@
+﻿.review-workspace {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr) 300px;
+    gap: 18px;
+    margin-top: 25px;
+    align-items: start;
+}
+
+.workspace-panel {
+    border: 1px solid #cccccc;
+    border-radius: 8px;
+    padding: 18px;
+    background: #ffffff;
+    min-height: 600px;
+    color: #222222;
+}
+
+    .workspace-panel h4 {
+        font-size: 18px;
+        font-weight: 600;
+        margin-bottom: 20px;
+    }
+
+    .workspace-panel input:not([type="checkbox"]),
+    .workspace-panel select,
+    .workspace-panel textarea {
+        width: 100%;
+        padding: 9px;
+        border: 1px solid #cccccc;
+        border-radius: 5px;
+        margin-bottom: 10px;
+    }
+
+    .workspace-panel button {
+        background: #505050;
+        color: white;
+        border: none;
+        padding: 10px 15px;
+        border-radius: 5px;
+        margin-bottom: 12px;
+        cursor: pointer;
+    }
+
+        .workspace-panel button:hover {
+            background: #252525;
+        }
+
+.notice-card,
+.saved-review-card,
+.review-group {
+    border: 1px solid #cccccc;
+    padding: 12px;
+    border-radius: 5px;
+    margin: 12px 0;
+}
+
+    .notice-card p {
+        font-size: 12px;
+        color: #666666;
+        margin-top: 8px;
+    }
+
+.saved-review-card {
+    display: block;
+    text-decoration: none;
+    color: #333333;
+}
+
+    .saved-review-card:hover,
+    .active-review {
+        background: #e5e5e5;
+    }
+
+.organise-bar {
+    display: flex;
+    gap: 10px;
+    padding: 12px;
+    border: 1px solid #cccccc;
+    border-radius: 5px;
+    margin-bottom: 20px;
+}
+
+@media (max-width: 1000px) {
+    .review-workspace {
+        grid-template-columns: 1fr;
+    }
+
+    .workspace-panel {
+        min-height: auto;
+    }
+}
+
+/* US8 - Review organisation */
+
+.organise-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px;
+    background: #f8f9fa;
+    border: 1px solid #d5d5d5;
+    border-radius: 6px;
+    margin-bottom: 20px;
+}
+
+.review-group {
+    border: 1px solid #c8c8c8;
+    border-radius: 7px;
+    padding: 12px;
+    margin-bottom: 18px;
+    background: #fafafa;
+}
+
+.group-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 10px;
+    border-bottom: 1px solid #dddddd;
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+}
+
+    .group-header h5 {
+        font-size: 16px;
+        font-weight: 600;
+        margin: 0;
+    }
+
+    .group-header summary {
+        font-size: 13px;
+        cursor: pointer;
+        color: #555555;
+    }
+
+.review-group .notice-card {
+    background: #ffffff;
+}
+
+.notice-card label {
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 5px;
+}
+
+.empty-group {
+    color: #888888;
+    font-size: 13px;
+    padding: 12px;
+}
+
+.workspace-panel button.remove-notice {
+    background: #ffffff;
+    border: 1px solid #b42318;
+    color: #b42318;
+}
+
+    .workspace-panel button.remove-notice:hover {
+        background: #b42318;
+        color: #ffffff;
+    }
+
+#addSelectedButton {
+    width: 100%;
+}
+
+/* ==================================
+   US9 - SAVE AND REOPEN REVIEWS
+   ================================== */
+
+.new-review-section {
+    margin-bottom: 20px;
+}
+
+.new-review-button {
+    display: block;
+    background: #505050;
+    color: #ffffff;
+    padding: 12px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+    .new-review-button:hover {
+        background: #252525;
+    }
+
+.new-review-section form {
+    margin-top: 15px;
+}
+
+.new-review-section label {
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 5px;
+}
+
+.review-search-label {
+    display: block;
+    font-weight: 600;
+    font-size: 13px;
+    margin-bottom: 8px;
+}
+
+.saved-review-card {
+    display: block;
+    border: 1px solid #cccccc;
+    border-radius: 5px;
+    padding: 14px;
+    margin-bottom: 12px;
+    color: #333333;
+    background: #ffffff;
+    text-decoration: none;
+    transition: background 0.2s;
+}
+
+    .saved-review-card strong {
+        display: block;
+        font-size: 14px;
+        overflow-wrap: anywhere;
+        margin-bottom: 8px;
+    }
+
+    .saved-review-card p {
+        font-size: 12px;
+        margin-bottom: 5px;
+    }
+
+    .saved-review-card small {
+        font-size: 11px;
+        color: #666666;
+    }
+
+    .saved-review-card:hover {
+        background: #eeeeee;
+        color: #222222;
+    }
+
+    .saved-review-card.active-review {
+        background: #dddddd;
+        border-color: #777777;
+    }
+
+.review-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    justify-content: space-between;
+}
+
+.workspace-panel input.review-title-input {
+    font-size: 19px;
+    font-weight: 600;
+    color: #222222;
+    border: 1px solid #dddddd;
+    flex: 1;
+    min-width: 0;
+}
+
+.save-review-button {
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.review-information {
+    font-size: 13px;
+    margin-bottom: 5px;
+}
+
+.last-saved {
+    font-size: 12px;
+    color: #777777;
+}
+
+.description-section {
+    border: 1px solid #dddddd;
+    border-radius: 5px;
+    padding: 12px;
+    margin-bottom: 20px;
+}
+
+    .description-section summary {
+        cursor: pointer;
+        font-size: 13px;
+        margin-bottom: 10px;
+    }
+
+    .description-section label {
+        font-size: 13px;
+        margin-bottom: 5px;
+    }
+
+.review-status {
+    background: #eeeeee;
+    border: 1px solid #cccccc;
+    border-radius: 4px;
+    padding: 4px 8px;
+    font-size: 12px;
+}
+
+@media (max-width: 1200px) {
+    .review-header {
+        flex-wrap: wrap;
+    }
+}
+
+
+.notice-result-count {
+    font-size: 12px;
+    color: #666666;
+    text-align: center;
+    margin-top: 15px;
+    margin-bottom: 10px;
+}
+
+.notice-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 15px 0;
+}
+
+    .notice-pagination a {
+        padding: 8px 10px;
+        border: 1px solid #cccccc;
+        border-radius: 5px;
+        background-color: #ffffff;
+        color: #15364d;
+        text-decoration: none;
+        font-size: 12px;
+    }
+
+        .notice-pagination a:hover {
+            background-color: #15364d;
+            color: #ffffff;
+            border-color: #15364d;
+        }
+
+    .notice-pagination span {
+        font-size: 12px;
+        font-weight: 600;
+    }

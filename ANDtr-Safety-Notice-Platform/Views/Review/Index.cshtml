@@ -1,0 +1,745 @@
+﻿@model ReviewWorkspaceViewModel
+
+@{
+    ViewData["Title"] = "Review Workspace";
+    var review = Model.CurrentReview;
+}
+
+<link rel="stylesheet"
+      href="~/css/review-workspace.css"
+      asp-append-version="true" />
+
+<h2>Review Workspace</h2>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["Error"]
+    </div>
+}
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Success"]
+    </div>
+}
+
+<div class="review-workspace">
+
+    <!-- LEFT PANEL - US7 AND US9 -->
+
+    <aside class="workspace-panel">
+
+        <h4>Saved reviews</h4>
+
+        <details class="new-review-section">
+
+            <summary class="new-review-button">
+                + New review
+            </summary>
+
+            <form asp-action="Create" method="post">
+
+                <label>Review title</label>
+
+                <input type="text"
+                       name="title"
+                       placeholder="Review title"
+                       required />
+
+                <label>Description</label>
+
+                <textarea name="description"
+                          placeholder="Description"></textarea>
+
+                <button type="submit">
+                    Create review
+                </button>
+
+            </form>
+
+        </details>
+
+        <!-- US9 - SEARCH SAVED REVIEWS -->
+
+        <label class="review-search-label">
+            Search reviews
+        </label>
+
+        <input type="text"
+               id="reviewSearch"
+               placeholder="Search reviews..."
+               oninput="filterReviews()" />
+
+        <!-- US9 - SAVED REVIEWS LIST -->
+
+        <div id="savedReviewsList">
+
+            @if (Model.SavedReviews.Count == 0)
+            {
+                <p class="empty-group">
+                    No reviews available.
+                </p>
+            }
+
+            @foreach (var saved in Model.SavedReviews)
+            {
+                <a asp-action="ReopenReview"
+                   asp-route-id="@saved.Review_ID"
+                   class="saved-review-card
+                    @(review?.Review_ID == saved.Review_ID
+? "active-review" : "")">
+
+                    <strong>@saved.Title</strong>
+
+                    <p>
+                        @saved.Status
+                    </p>
+
+                    <small>
+                        @saved.Updated_At.ToString("dd MMM yyyy")
+                    </small>
+
+                </a>
+            }
+
+        </div>
+
+        <p id="noMatchingReviews"
+           style="display:none;"
+           class="empty-group">
+
+            No matching reviews.
+
+        </p>
+
+    </aside>
+
+
+    <!-- MIDDLE PANEL - US8 AND US9 -->
+
+    <main class="workspace-panel">
+
+        @if (review != null)
+        {
+            <!-- US9 - SAVE REVIEW -->
+
+            <form asp-action="SaveReview"
+                  method="post">
+
+                <input type="hidden"
+                       name="reviewId"
+                       value="@review.Review_ID" />
+
+                <input type="hidden"
+                       name="organiseBy"
+                       value="@Model.OrganiseBy" />
+
+                <div class="review-header">
+
+                    <input type="text"
+                           name="title"
+                           class="review-title-input"
+                           value="@review.Title"
+                           required />
+
+                    <button type="submit"
+                            class="save-review-button">
+
+                        Save review
+
+                    </button>
+
+                </div>
+
+                <p class="review-information">
+
+                    @Model.SelectedNotices.Count notices |
+
+                    @Model.Groups.Count groups
+
+                </p>
+
+                <p class="last-saved">
+
+                    Last updated:
+
+                    @review.Updated_At.ToString("dd MMM yyyy HH:mm") UTC
+
+                </p>
+
+                <details class="description-section">
+
+                    <summary>
+                        Description &amp; status
+                    </summary>
+
+                    <label>Description</label>
+
+                    <textarea name="description"
+                              rows="3">@review.Description</textarea>
+
+                    <p>
+
+                        Status:
+
+                        <span class="review-status">
+                            @review.Status
+                        </span>
+
+                    </p>
+
+                </details>
+
+            </form>
+
+            <a asp-controller="EmployeeSharing"
+               asp-action="Index"
+               asp-route-reviewId="@review.Review_ID"
+               class="btn btn-primary mt-2 mb-3">
+
+                Share with Customer
+
+            </a>
+
+            <a asp-controller="EmployeeSharing"
+               asp-action="Index"
+               asp-route-reviewId="@review.Review_ID"
+               class="btn btn-primary mt-2 mb-3">
+                Share with Customer
+            </a>
+
+            <a asp-controller="ReviewReport"
+               asp-action="Generate"
+               asp-route-id="@review.Review_ID"
+               class="btn btn-success mt-2 mb-3">
+                Generate Report
+            </a>
+
+
+            <!-- US8 - ORGANISE CONTROLS -->
+
+            <div class="organise-bar">
+
+                <span>Organise by</span>
+
+                <a asp-action="Index"
+                   asp-route-id="@review.Review_ID"
+                   asp-route-organiseBy="Groups"
+                   class="btn @(Model.OrganiseBy == "Groups"
+                       ? "btn-dark" : "btn-outline-dark")">
+
+                    Groups
+
+                </a>
+
+                <a asp-action="Index"
+                   asp-route-id="@review.Review_ID"
+                   asp-route-organiseBy="Priority"
+                   class="btn @(Model.OrganiseBy == "Priority"
+                       ? "btn-dark" : "btn-outline-dark")">
+
+                    Priority
+
+                </a>
+
+            </div>
+
+
+            <!-- US8 - CREATE GROUP -->
+
+            <form asp-action="CreateGroup"
+                  method="post">
+
+                <input type="hidden"
+                       name="reviewId"
+                       value="@review.Review_ID" />
+
+                <input type="text"
+                       name="groupName"
+                       placeholder="Enter group name"
+                       required />
+
+                <button type="submit">
+
+                    + New group
+
+                </button>
+
+            </form>
+
+
+            <!-- US8 - ORGANISE NOTICES -->
+            var organisedNotices =
+                            Model.OrganiseBy == "Priority"
+
+                            ? Model.SelectedNotices
+                                .OrderBy(n =>
+                                    n.Priority == "Critical" ? 0 :
+                                    n.Priority == "High" ? 1 :
+                                    n.Priority == "Medium" ? 2 : 3)
+                                .GroupBy(n => n.Priority)
+                                .ToList()
+
+                            : Model.SelectedNotices
+                                .GroupBy(n =>
+                                    n.ReviewGroup?.Group_Name
+                                    ?? "Ungrouped")
+                                .ToList();
+
+            var sectionNames =
+                Model.OrganiseBy == "Priority"
+
+                ? organisedNotices
+                    .Select(g => g.Key)
+                    .ToList()
+
+                : Model.Groups
+                    .Select(g => g.Group_Name)
+                    .Concat(new[] { "Ungrouped" })
+                    .Distinct()
+                    .ToList();
+
+
+            @foreach (var sectionName in sectionNames)
+            {
+                var currentGroup = Model.Groups
+                    .FirstOrDefault(g =>
+                        g.Group_Name == sectionName);
+
+                <div class="review-group">
+
+                    <div class="group-header">
+
+                        <h5>@sectionName</h5>
+
+                        @if (Model.OrganiseBy == "Groups"
+                            && currentGroup != null)
+                        {
+                            <details>
+
+                                <summary>Rename</summary>
+
+                                <form asp-action="RenameGroup"
+                                      method="post">
+
+                                    <input type="hidden"
+                                           name="groupId"
+                                           value="@currentGroup.Group_ID" />
+
+                                    <input type="text"
+                                           name="groupName"
+                                           value="@currentGroup.Group_Name"
+                                           required />
+
+                                    <button type="submit">
+
+                                        Rename
+
+                                    </button>
+
+                                </form>
+
+                            </details>
+                        }
+
+                    </div>
+
+                    @{
+                        var items = Model.SelectedNotices
+                            .Where(n =>
+                                Model.OrganiseBy == "Priority"
+
+                                ? n.Priority == sectionName
+
+                                : (n.ReviewGroup?.Group_Name
+                                    ?? "Ungrouped") == sectionName)
+                            .ToList();
+                    }
+
+                    @if (items.Count == 0)
+                    {
+                        <p class="empty-group">
+
+                            No notices in this group.
+
+                        </p>
+                    }
+
+                    @foreach (var item in items)
+                    {
+                        <div class="notice-card">
+
+                            <strong>
+
+                                @item.Notice.Title
+
+                            </strong>
+
+                            <p>
+
+                                @item.Notice.EquipmentType |
+
+                                @item.Notice.Manufacturer
+
+                            </p>
+
+                            <!-- UPDATE GROUP AND PRIORITY -->
+
+                            <form asp-action="UpdateNotice"
+                                  method="post">
+
+                                <input type="hidden"
+                                       name="reviewNoticeId"
+                                       value="@item.Review_Notice_ID" />
+
+                                <input type="hidden"
+                                       name="organiseBy"
+                                       value="@Model.OrganiseBy" />
+
+                                <label>Group</label>
+
+                                <select name="groupId">
+
+                                    <option value=""
+                                            selected="@(item.Group_ID == null)">
+
+                                        Ungrouped
+
+                                    </option>
+
+                                    @foreach (var g in Model.Groups)
+                                    {
+                                        <option value="@g.Group_ID"
+                                                selected="@(item.Group_ID == g.Group_ID)">
+
+                                            @g.Group_Name
+
+                                        </option>
+                                    }
+
+                                </select>
+
+                                <label>Priority</label>
+
+                                <select name="priority">
+
+                                    @foreach (var level in new[] {
+                                        "Low",
+                                        "Medium",
+                                        "High",
+                                        "Critical" })
+                                    {
+                                        <option value="@level"
+                                                selected="@(item.Priority == level)">
+
+                                            @level
+
+                                        </option>
+                                    }
+
+                                </select>
+
+                                <button type="submit">
+
+                                    Update
+
+                                </button>
+
+                            </form>
+
+
+                            <!-- REMOVE NOTICE -->
+
+                            <form asp-action="RemoveNotice"
+                                  method="post"
+                                  onsubmit="return confirm('Remove this notice from the review?');">
+
+                                <input type="hidden"
+                                       name="reviewNoticeId"
+                                       value="@item.Review_Notice_ID" />
+
+                                <input type="hidden"
+                                       name="organiseBy"
+                                       value="@Model.OrganiseBy" />
+
+                                <button type="submit"
+                                        class="remove-notice">
+
+                                    Remove
+
+                                </button>
+
+                            </form>
+
+                        </div>
+                    }
+
+                </div>
+            }
+        }
+        else
+        {
+            <p>Create a new review to get started.</p>
+        }
+
+    </main>
+
+
+    <!-- RIGHT PANEL - US7 -->
+
+    <aside class="workspace-panel">
+
+        <h4>Add notices to review</h4>
+
+        @if (review != null)
+        {
+            <!-- SEARCH AND FILTER NOTICES -->
+
+            <form asp-action="Index" method="get">
+
+                <input type="hidden"
+                       name="id"
+                       value="@review.Review_ID" />
+
+                <input type="hidden"
+                       name="organiseBy"
+                       value="@Model.OrganiseBy" />
+
+                <input type="text"
+                       name="keyword"
+                       value="@Model.Keyword"
+                       placeholder="Search notices..." />
+
+                <input type="text"
+                       name="equipment"
+                       value="@Model.Equipment"
+                       placeholder="Equipment type" />
+
+                <select name="severity">
+
+                    <option value="">
+
+                        All severities
+
+                    </option>
+
+                    @foreach (var level in new[] {
+                        "Low",
+                        "Medium",
+                        "High",
+                        "Critical" })
+                    {
+                        <option value="@level"
+                                selected="@(Model.Severity == level)">
+
+                            @level
+
+                        </option>
+                    }
+
+                </select>
+
+                <button type="submit">
+
+                    Search
+
+                </button>
+
+            </form>
+
+
+            <!-- SELECT NOTICES -->
+
+            <form asp-action="AddNotices"
+                  method="post">
+
+                <input type="hidden"
+                       name="reviewId"
+                       value="@review.Review_ID" />
+
+                @if (Model.AvailableNotices.Count == 0)
+                {
+                    <p>No available notices found.</p>
+                }
+
+                @foreach (var notice in Model.AvailableNotices)
+                {
+                    <div class="notice-card">
+
+                        <label>
+
+                            <input type="checkbox"
+                                   name="noticeIds"
+                                   value="@notice.Notice_ID"
+                                   onchange="updateSelectedCount()" />
+
+                            @notice.Title
+
+                        </label>
+
+                        <p>
+
+                            @notice.EquipmentType |
+
+                            @notice.Severity
+
+                        </p>
+
+                        <a asp-controller="Notices"
+                           asp-action="Details"
+                           asp-route-id="@notice.Notice_ID">
+
+                            View
+
+                        </a>
+
+                    </div>
+                }
+
+
+                <!-- US7 - NOTICE PAGINATION START -->
+                @if (Model.TotalNotices > 0)
+                {
+                    <p class="notice-result-count">
+
+                        Showing
+                        @((Model.CurrentPage - 1) * Model.PageSize + 1)
+
+                        -
+
+                        @(Math.Min(
+                            Model.CurrentPage * Model.PageSize,
+                            Model.TotalNotices))
+
+                        of @Model.TotalNotices notices
+
+                    </p>
+                }
+
+                @if (Model.TotalPages > 1)
+                {
+                    <div class="notice-pagination">
+
+                        @if (Model.CurrentPage > 1)
+                        {
+                            <a asp-action="Index"
+                               asp-route-id="@review.Review_ID"
+                               asp-route-page="@(Model.CurrentPage - 1)"
+                               asp-route-keyword="@Model.Keyword"
+                               asp-route-equipment="@Model.Equipment"
+                               asp-route-severity="@Model.Severity"
+                               asp-route-organiseBy="@Model.OrganiseBy">
+
+                                &laquo; Previous
+
+                            </a>
+                        }
+
+                        <span>
+
+                            Page @Model.CurrentPage of @Model.TotalPages
+
+                        </span>
+
+                        @if (Model.CurrentPage < Model.TotalPages)
+                        {
+                            <a asp-action="Index"
+                               asp-route-id="@review.Review_ID"
+                               asp-route-page="@(Model.CurrentPage + 1)"
+                               asp-route-keyword="@Model.Keyword"
+                               asp-route-equipment="@Model.Equipment"
+                               asp-route-severity="@Model.Severity"
+                               asp-route-organiseBy="@Model.OrganiseBy">
+
+                                Next &raquo;
+
+                            </a>
+                        }
+
+                    </div>
+                }
+
+                <!-- US7 - NOTICE PAGINATION END -->
+
+
+                <button type="submit"
+                        id="addSelectedButton">
+
+                    Add selected (0) to review
+
+                </button>
+
+            </form>
+        }
+
+    </aside>
+
+</div>
+
+
+<script>
+
+    // US7 - Selected notice count
+
+    function updateSelectedCount() {
+
+        const count = document.querySelectorAll(
+            'input[name="noticeIds"]:checked'
+        ).length;
+
+        const button = document.getElementById(
+            'addSelectedButton'
+        );
+
+        if (button) {
+
+            button.textContent =
+                'Add selected (' + count + ') to review';
+
+        }
+    }
+
+
+    // US9 - Search saved reviews
+
+    function filterReviews() {
+
+        const search = document
+            .getElementById("reviewSearch")
+            .value.toLowerCase().trim();
+
+        const reviews = document
+            .querySelectorAll(".saved-review-card");
+
+        let visibleCount = 0;
+
+        reviews.forEach(review => {
+
+            const text =
+                review.textContent.toLowerCase();
+
+            const matches = text.includes(search);
+
+            review.style.display =
+                matches ? "" : "none";
+
+            if (matches) {
+                visibleCount++;
+            }
+
+        });
+
+        document.getElementById(
+            "noMatchingReviews"
+        ).style.display =
+            visibleCount === 0 && reviews.length > 0
+                ? "block"
+                : "none";
+
+    }
+
+    updateSelectedCount();
+
+</script>

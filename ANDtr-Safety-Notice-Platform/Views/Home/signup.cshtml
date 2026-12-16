@@ -1,0 +1,121 @@
+﻿@{
+    ViewData["Title"] = "Sign Up";
+}
+
+<div class="form-page">
+    <div class="form-card">
+        <h1>ANDtr</h1>
+        <h2>Create an Account</h2>
+        @if (ViewBag.Message != null)
+        {
+            <p class="password-mismatch">
+                @ViewBag.Message
+            </p>
+        }
+
+        <form asp-controller="Home" asp-action="SignUpSubmit" method="post">
+            @Html.AntiForgeryToken()
+            <label for="name">Full Name</label>
+            <input type="text" id="name" name="name"
+                   placeholder="Enter your full name" required />
+
+            <label for="email">Email</label>
+            <input type="email"
+                   id="email"
+                   name="email"
+                   class="signup-email"
+                   placeholder="Enter your email"
+                   required />
+
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password"
+                   placeholder="Create a password"
+                   minlength="8"
+                   pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z\d]).{8,}"
+                   title="Password must contain 8 characters, uppercase, lowercase, number and special character."
+                   required />
+
+            <p class="password-requirements">
+                Password must contain at least 8 characters,
+                one uppercase letter, one lowercase letter,
+                one number, and one special character.
+            </p>
+
+
+            <label for="confirmPassword">Confirm Password</label>
+            <input type="password" id="confirmPassword"
+                   name="confirmPassword"
+                   placeholder="Confirm your password" required />
+           
+              <p id="passwordError"
+               class="password-mismatch"
+               role="alert"
+               aria-live="polite"
+               style="display:none;">
+            </p>
+
+            <button type="submit"
+                    id="signupButton"
+                    class="submit-button"
+                    disabled>
+                Sign Up
+            </button>
+        </form>
+
+        <a asp-controller="Home" asp-action="Index"
+           class="back-link">
+            Back to Welcome Page
+        </a>
+    </div>
+</div>
+
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const password = document.getElementById("password");
+        const confirmPassword = document.getElementById("confirmPassword");
+        const signupButton = document.getElementById("signupButton");
+        const passwordError = document.getElementById("passwordError");
+
+        function validatePasswords() {
+
+            const value = password.value;
+            const confirmation = confirmPassword.value;
+
+            const validPassword =
+                value.length >= 8 &&
+                /[A-Z]/.test(value) &&
+                /[a-z]/.test(value) &&
+                /[0-9]/.test(value) &&
+                /[^A-Za-z0-9]/.test(value);
+
+            const passwordsMatch =
+                confirmation !== "" &&
+                value === confirmation;
+
+            // Disable button unless both conditions are met
+            signupButton.disabled = !(validPassword && passwordsMatch);
+
+            // Clear previous error
+            passwordError.textContent = "";
+            passwordError.style.display = "none";
+
+            if (value !== "" && !validPassword) {
+                passwordError.textContent =
+                    "Password must contain at least 8 characters, uppercase, lowercase, number and special character.";
+                passwordError.style.display = "block";
+            }
+            else if (confirmation !== "" && !passwordsMatch) {
+                passwordError.textContent = "Passwords do not match.";
+                passwordError.style.display = "block";
+            }
+        }
+
+        password.addEventListener("input", validatePasswords);
+        confirmPassword.addEventListener("input", validatePasswords);
+
+        validatePasswords();
+    });
+</script>
+

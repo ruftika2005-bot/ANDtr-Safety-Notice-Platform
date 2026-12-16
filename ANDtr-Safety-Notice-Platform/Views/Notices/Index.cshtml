@@ -1,0 +1,265 @@
+﻿@model IEnumerable<ANDtr_Safety_Notice_Platform.Models.Notice>
+@using ANDtr_Safety_Notice_Platform.Models
+
+@{
+    ViewData["Title"] = "Search and Filter Notices";
+
+    var manufacturers = ViewBag.Manufacturers as List<Manufacturer> ?? new();
+    var equipmentTypes = ViewBag.EquipmentTypes as List<EquipmentType> ?? new();
+
+    int? selectedManufacturer = ViewBag.ManufacturerId;
+    int? selectedEquipment = ViewBag.EquipmentTypeId;
+    string? selectedSeverity = ViewBag.Severity;
+    string selectedSort = ViewBag.SortOrder ?? "newest";
+}
+
+<div class="container mt-4 mb-5">
+
+    <h2>Medical Device Safety Notices</h2>
+
+    <p>Search, filter and sort safety and recall notices.</p>
+
+    @if (User.IsInRole("Employee"))
+    {
+        <div class="mb-3 d-flex gap-2 flex-wrap">
+
+            
+
+            <!-- US01: Compare medical device safety notices -->
+            <a asp-controller="Notices"
+               asp-action="Compare"
+               class="btn btn-primary">
+                Compare Notices
+            </a>
+
+        </div>
+    }
+
+    <form asp-controller="Notices"
+          asp-action="Index"
+          method="get"
+          class="card p-3 mb-4">
+
+        <div class="row g-3">
+
+            <div class="col-md-6">
+
+                <label for="keyword" class="form-label">
+                    Search
+                </label>
+
+                <input id="keyword"
+                       name="keyword"
+                       class="form-control"
+                       value="@ViewBag.Keyword"
+                       placeholder="Search notices..." />
+
+            </div>
+
+            <div class="col-md-6">
+
+                <label for="manufacturerId" class="form-label">
+                    Manufacturer
+                </label>
+
+                <select id="manufacturerId"
+                        name="manufacturerId"
+                        class="form-select">
+
+                    <option value="">All manufacturers</option>
+
+                    @foreach (var m in manufacturers)
+                    {
+                        <option value="@m.Manufacturer_ID"
+                                selected="@(selectedManufacturer == m.Manufacturer_ID)">
+                            @m.Manufacturer_Name
+                        </option>
+                    }
+
+                </select>
+
+            </div>
+
+            <div class="col-md-6">
+
+                <label for="equipmentTypeId" class="form-label">
+                    Equipment type
+                </label>
+
+                <select id="equipmentTypeId"
+                        name="equipmentTypeId"
+                        class="form-select">
+
+                    <option value="">All equipment types</option>
+
+                    @foreach (var e in equipmentTypes)
+                    {
+                        <option value="@e.EquipmentType_ID"
+                                selected="@(selectedEquipment == e.EquipmentType_ID)">
+                            @e.Type_Name
+                        </option>
+                    }
+
+                </select>
+
+            </div>
+
+            <div class="col-md-6">
+
+                <label for="severity" class="form-label">
+                    Severity
+                </label>
+
+                <select id="severity"
+                        name="severity"
+                        class="form-select">
+
+                    <option value="">All severities</option>
+
+                    @foreach (var level in new[] { "Low", "Medium", "High", "Critical" })
+                    {
+                        <option value="@level"
+                                selected="@(selectedSeverity == level)">
+                            @level
+                        </option>
+                    }
+
+                </select>
+
+            </div>
+
+            <div class="col-md-4">
+
+                <label for="fromDate" class="form-label">
+                    From date
+                </label>
+
+                <input id="fromDate"
+                       type="date"
+                       name="fromDate"
+                       value="@ViewBag.FromDate"
+                       class="form-control" />
+
+            </div>
+
+            <div class="col-md-4">
+
+                <label for="toDate" class="form-label">
+                    To date
+                </label>
+
+                <input id="toDate"
+                       type="date"
+                       name="toDate"
+                       value="@ViewBag.ToDate"
+                       class="form-control" />
+
+            </div>
+
+            <div class="col-md-4">
+
+                <label for="sortOrder" class="form-label">
+                    Sort by
+                </label>
+
+                <select id="sortOrder"
+                        name="sortOrder"
+                        class="form-select">
+
+                    <option value="newest"
+                            selected="@(selectedSort == "newest")">
+                        Newest first
+                    </option>
+
+                    <option value="oldest"
+                            selected="@(selectedSort == "oldest")">
+                        Oldest first
+                    </option>
+
+                    <option value="severity"
+                            selected="@(selectedSort == "severity")">
+                        Severity (highest first)
+                    </option>
+
+                    <option value="manufacturer"
+                            selected="@(selectedSort == "manufacturer")">
+                        Manufacturer A-Z
+                    </option>
+
+                </select>
+
+            </div>
+
+            <div class="col-12 d-flex gap-2">
+
+                <button type="submit" class="btn btn-primary">
+                    Apply filters
+                </button>
+
+                <a asp-controller="Notices"
+                   asp-action="Index"
+                   class="btn btn-outline-secondary">
+                    Clear filters
+                </a>
+
+            </div>
+
+        </div>
+
+    </form>
+
+    <h4>Search Results (@Model.Count())</h4>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">
+            No notices match your filters.
+        </div>
+    }
+    else
+    {
+        @foreach (var notice in Model)
+        {
+            <div class="card mb-3 p-3">
+
+                <h5>@notice.Title</h5>
+
+                <p class="mb-1">
+                    <strong>Manufacturer:</strong>
+                    @(notice.ManufacturerDetails?.Manufacturer_Name ?? notice.Manufacturer)
+                </p>
+
+                <p class="mb-1">
+                    <strong>Equipment:</strong>
+                    @(notice.EquipmentTypeDetails?.Type_Name ?? notice.EquipmentType)
+                </p>
+
+                <p class="mb-1">
+                    <strong>Date:</strong>
+                    @notice.DatePublished.ToString("yyyy-MM-dd")
+                </p>
+
+                <p class="mb-1">
+                    <strong>Severity:</strong>
+                    @notice.Severity
+                </p>
+
+                <p>@notice.Summary</p>
+
+                <a asp-controller="Notices"
+                   asp-action="Details"
+                   asp-route-id="@notice.Notice_ID">
+                    View Full Notice
+                </a>
+
+                <a asp-controller="Notices"
+                   asp-action="Review"
+                   asp-route-id="@notice.Notice_ID">
+                    Add Comments &amp; Analysis
+                </a>
+
+            </div>
+        }
+    }
+
+</div>

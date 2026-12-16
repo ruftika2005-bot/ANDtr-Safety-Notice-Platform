@@ -361,3 +361,14 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# SQLite database files
+*.db
+*.db-shm
+*.db-wal
+
+# SQL Server LocalDB files
+*.mdf
+*.ldf
+*.ndf
+/ANDtr-Safety-Notice-Platform.zip

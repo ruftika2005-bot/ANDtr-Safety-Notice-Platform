@@ -1,0 +1,311 @@
+﻿@model ANDtr_Safety_Notice_Platform.Models.CustomerDashboardViewModel
+
+@{
+    Layout = null;
+}
+
+<link rel="stylesheet" href="@Url.Content("~/css/site.css")" />
+
+@{
+    ViewData["Title"] = "Shared Findings";
+}
+
+<div class="customer-dashboard">
+
+    <!-- Header -->
+    <header class="customer-header">
+
+        <div class="brand">ANDtr</div>
+
+        <div class="customer-header-right">
+
+            <span>Customer account</span>
+            <form asp-controller="Home"
+                  asp-action="Logout"
+                  method="post"
+                  style="margin: 0;">
+
+                <button type="submit"
+                        class="logout-button">
+                    Log out
+                </button>
+
+            </form>
+        </div>
+
+    </header>
+
+    <main class="dashboard-content">
+
+        <h1>Shared Findings</h1>
+
+        <div class="findings-layout">
+
+            <!-- LEFT PANEL: Shared Notices -->
+            <section class="notices-panel">
+
+                <h2>Shared Notices</h2>
+
+                @if (Model.Notices.Any())
+                {
+                    @foreach (var notice in Model.Notices)
+                    {
+                        <a asp-controller="Customer"
+                           asp-action="Dashboard"
+                           asp-route-id="@notice.Id"
+                           asp-route-sharedFindingId="@notice.SharedFindingId"
+                           class="notice-card @(Model.SelectedNotice?.Id == notice.Id && Model.SelectedNotice?.SharedFindingId == notice.SharedFindingId ? "selected" : "")">
+
+                            <h3>@notice.Title</h3>
+
+                            <p>
+                                <strong>Manufacturer:</strong>
+                                @notice.Manufacturer
+                            </p>
+
+                            <p>
+                                <strong>Date:</strong>
+                                @notice.Date.ToString("dd MMM yyyy")
+                            </p>
+
+                            <p>
+                                <strong>Severity:</strong>
+
+                                <span class="severity @notice.Severity.ToLowerInvariant()">
+                                    @notice.Severity
+                                </span>
+                            </p>
+
+                            <p>
+                                <strong>Device type:</strong>
+                                @notice.DeviceType
+                            </p>
+
+                        </a>
+                    }
+                }
+                else
+                {
+                    <p>No shared notices are available.</p>
+                }
+
+            </section>
+
+            <!-- RIGHT PANEL: Selected Notice -->
+            <section class="notice-details-panel">
+
+                @if (Model.SelectedNotice != null)
+                {
+                    var notice = Model.SelectedNotice;
+
+                    <h2>Notice Details</h2>
+
+                    <div class="notice-information">
+
+                        <h3>@notice.Title</h3>
+
+                        <div class="notice-metadata">
+
+                            <span>
+                                <strong>Manufacturer:</strong>
+                                @notice.Manufacturer
+                            </span>
+
+                            <span>
+                                <strong>Date:</strong>
+                                @notice.Date.ToString("dd MMM yyyy")
+                            </span>
+
+                            <span>
+                                <strong>Severity:</strong>
+
+                                <span class="severity @notice.Severity.ToLowerInvariant()">
+                                    @notice.Severity
+                                </span>
+                            </span>
+
+                            <span>
+                                <strong>Device type:</strong>
+                                @notice.DeviceType
+                            </span>
+
+                        </div>
+
+                        <div class="notice-summary">
+
+                            <h4>Summary</h4>
+
+                            <p>@notice.Summary</p>
+
+                        </div>
+
+                    </div>
+
+                    <!-- Employee Comments -->
+                    <section class="comments-section">
+                        <!-- Employee Note -->
+                        @if (!string.IsNullOrWhiteSpace(notice.EmployeeNote))
+                        {
+                            <section class="comments-section">
+                                <h2>Employee Note</h2>
+
+                                <article class="comment-card employee-comment">
+                                    <p>@notice.EmployeeNote</p>
+                                </article>
+                            </section>
+                        }
+
+                        <!-- Employee Comments -->
+
+                        <h2>Shared Employee Comments</h2>
+
+                        @if (notice.EmployeeComments.Any())
+                        {
+                            @foreach (var comment in notice.EmployeeComments)
+                            {
+                                <article class="comment-card employee-comment">
+
+                                    <div class="comment-header">
+
+                                        <strong>@comment.AuthorName</strong>
+
+                                        <time>
+                                            @comment.CreatedAt.ToString("dd MMM yyyy")
+                                        </time>
+
+                                    </div>
+
+                                    <p>@comment.Text</p>
+
+                                </article>
+                            }
+                        }
+                        else
+                        {
+                            <p class="empty-message">
+                                No employee comments have been shared for this finding.
+                            </p>
+                        }
+
+                    </section>
+
+                    <!-- Customer Comment Form -->
+                    <section class="comments-section">
+
+                        <h2>Your Comments</h2>
+
+                        @if (TempData["CommentError"] != null)
+                        {
+                            <p class="text-danger" role="alert">
+                                @TempData["CommentError"]
+                            </p>
+                        }
+
+                        <form asp-controller="Customer"
+                              asp-action="PostComment"
+                              method="post">
+
+                            <input type="hidden"
+                                   name="noticeId"
+                                   value="@notice.Id" />
+
+                            <input type="hidden"
+                                   name="sharedFindingId"
+                                   value="@notice.SharedFindingId" />
+
+                            <label for="commentText">
+                                Add Your Comment
+                            </label>
+
+                            <p class="comment-help-text">
+                                Share your questions or feedback about this shared finding.
+                            </p>
+
+                            <textarea id="commentText"
+                                      name="commentText"
+                                      rows="4"
+                                      maxlength="2000"
+                                      placeholder="Write your comment here..."
+                                      required></textarea>
+
+                            <div class="comment-actions">
+
+                                <button type="submit"
+                                        class="post-comment-button">
+                                    Post Comment
+                                </button>
+
+                            </div>
+
+                        </form>
+
+                    </section>
+
+                    <!-- Previous Customer Comments -->
+                    <section class="comments-section previous-comments">
+
+                        <h2>Your Previous Comments</h2>
+
+                        @if (notice.CustomerComments.Any())
+                        {
+                            @foreach (var comment in notice.CustomerComments)
+                            {
+                                <article class="previous-comment">
+
+                                    <time>
+                                        @comment.CreatedAt.ToString("dd MMM yyyy")
+                                    </time>
+
+                                    <p>@comment.Text</p>
+
+                                    @if (!string.IsNullOrWhiteSpace(comment.EmployeeReply))
+                                    {
+                                        <div style="background-color: #eaf7f7;
+                                            border-left: 4px solid #0f766e;
+                                            padding: 15px;
+                                            margin-top: 15px;
+                                            border-radius: 5px;">
+
+                                            <strong>Employee Reply</strong>
+
+                                            <p style="margin-top: 8px; margin-bottom: 0;">
+                                                @comment.EmployeeReply
+                                            </p>
+
+                                        </div>
+                                    }
+
+                                </article>
+
+
+                            }
+                        }
+                        else
+                        {
+                            <p class="empty-message">
+                                You haven't commented on this shared finding yet.
+                            </p>
+                        }
+
+                    </section>
+                }
+                else
+                {
+                    <div class="empty-state">
+
+                        <h2>No Notice Selected</h2>
+
+                        <p>
+                            Select a shared notice from the left to view its details.
+                        </p>
+
+                    </div>
+                }
+
+            </section>
+
+        </div>
+
+    </main>
+
+</div>
